@@ -717,15 +717,18 @@
     let canliHata = "";
     let canliSonGuncelleme = "";
 
-    // CORS uyumlu açık API kaynakları (TheSportsDB public test key '3' + OpenLigaDB)
+    // CORS uyumlu açık API kaynakları (OpenLigaDB + TheSportsDB test key '123')
+    const OPENLIGA_COMPETITIONS = [
+      { shortcut: "bl1", kategori: "lig", lig: "Bundesliga" },
+      { shortcut: "ucl", kategori: "avrupa", lig: "UEFA Şampiyonlar Ligi" }
+    ];
+
     const SPORTSDB_LEAGUES = [
       { id: "4328", kategori: "lig", lig: "Premier Lig" },
       { id: "4335", kategori: "lig", lig: "La Liga" },
       { id: "4332", kategori: "lig", lig: "Serie A" },
-      { id: "4331", kategori: "lig", lig: "Bundesliga" },
       { id: "4334", kategori: "lig", lig: "Ligue 1" },
       { id: "4339", kategori: "lig", lig: "Süper Lig" },
-      { id: "4480", kategori: "avrupa", lig: "UEFA Şampiyonlar Ligi" },
       { id: "4481", kategori: "avrupa", lig: "UEFA Avrupa Ligi" }
     ];
 
@@ -781,21 +784,53 @@
       try {
         const allMatches = [];
         const seenKeys = new Set();
+        const nowTs = Date.now();
+        const windowMin = nowTs - 4 * 24 * 3600 * 1000;
+        const windowMax = nowTs + 12 * 24 * 3600 * 1000;
 
-        const requests = SPORTSDB_LEAGUES.flatMap((item) => [
-          fetch(`https://www.thesportsdb.com/api/v1/json/3/eventsnextleague.php?id=${item.id}`)
-            .then((r) => (r.ok ? r.json() : null))
-            .then((d) => (d?.events || []).map((ev) => ({ ev, item })))
-            .catch(() => []),
-          fetch(`https://www.thesportsdb.com/api/v1/json/3/eventspastleague.php?id=${item.id}`)
-            .then((r) => (r.ok ? r.json() : null))
-            .then((d) => (d?.events || []).slice(0, 6).map((ev) => ({ ev, item })))
-            .catch(() => [])
-        ]);
+        // 1. OpenLigaDB (Bundesliga & UEFA Şampiyonlar Ligi)
+        const olResponses = await Promise.all(
+          OPENLIGA_COMPETITIONS.map(async (comp) => {
+            try {
+              const res = await fetch(`https://api.openligadb.de/getmatchdata/${comp.shortcut}`);
+              if (!res.ok) return [];
+              const matches = await res.json();
+              return (matches || []).map((m) => ({ m, comp }));
+            } catch {
+              return [];
+            }
+          })
+        );
 
-        const responses = await Promise.all(requests);
-        responses.flat().forEach(({ ev, item }) => {
-          const parsed = buildMatchFromSportsDB(ev, item);
+        olResponses.flat().forEach(({ m, comp }) => {
+          const dt = new Date(m.matchDateTimeUTC || m.matchDateTime);
+          const ts = dt.getTime();
+          if (isNaN(ts) || ts < windowMin || ts > windowMax) return;
+          const home = m.team1?.shortName || m.team1?.teamName || "Ev Sahibi";
+          const away = m.team2?.shortName || m.team2?.teamName || "Deplasman";
+          const tarihStr = dt.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit" });
+          const saatStr = dt.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+          const lastRes = (m.matchResults || []).slice(-1)[0];
+          let durumBadge = `<span class="channel-pill">${tarihStr} • ${saatStr}</span>`;
+          let stateType = "pre";
+          if (m.matchIsFinished && lastRes) {
+            stateType = "post";
+            durumBadge = `<span class="score-pill">MS ${lastRes.pointsTeam1}-${lastRes.pointsTeam2}</span>`;
+          } else if (!m.matchIsFinished && lastRes) {
+            stateType = "in";
+            durumBadge = `<span class="live-pill"><span class="live-dot"></span>CANLI • ${lastRes.pointsTeam1}-${lastRes.pointsTeam2}</span>`;
+          }
+          const parsed = {
+            id: `oldb_${comp.shortcut}_${m.matchID}`,
+            kategori: comp.kategori,
+            lig: comp.lig,
+            mac: `${home} - ${away}`,
+            tarihTs: ts,
+            saat: `${tarihStr} ${saatStr}`,
+            durumBadge,
+            stateType,
+            kanal: ""
+          };
           const uniqueKey = `${parsed.lig}__${parsed.mac}__${parsed.saat}`;
           if (!seenKeys.has(uniqueKey)) {
             seenKeys.add(uniqueKey);
@@ -803,51 +838,27 @@
           }
         });
 
-        // Ayrıca Bundesliga için OpenLigaDB yedek/ek verisi
-        try {
-          const blRes = await fetch("https://api.openligadb.de/getmatchdata/bl1");
-          if (blRes.ok) {
-            const blMatches = await blRes.json();
-            const nowTs = Date.now();
-            const windowMin = nowTs - 3 * 24 * 3600 * 1000;
-            const windowMax = nowTs + 10 * 24 * 3600 * 1000;
-            (blMatches || []).forEach((m) => {
-              const dt = new Date(m.matchDateTimeUTC || m.matchDateTime);
-              const ts = dt.getTime();
-              if (isNaN(ts) || ts < windowMin || ts > windowMax) return;
-              const home = m.team1?.shortName || m.team1?.teamName || "Ev Sahibi";
-              const away = m.team2?.shortName || m.team2?.teamName || "Deplasman";
-              const tarihStr = dt.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit" });
-              const saatStr = dt.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-              const lastRes = (m.matchResults || []).slice(-1)[0];
-              let durumBadge = `<span class="channel-pill">${tarihStr} • ${saatStr}</span>`;
-              let stateType = "pre";
-              if (m.matchIsFinished && lastRes) {
-                stateType = "post";
-                durumBadge = `<span class="score-pill">MS ${lastRes.pointsTeam1}-${lastRes.pointsTeam2}</span>`;
-              } else if (!m.matchIsFinished && lastRes) {
-                stateType = "in";
-                durumBadge = `<span class="live-pill"><span class="live-dot"></span>CANLI • ${lastRes.pointsTeam1}-${lastRes.pointsTeam2}</span>`;
-              }
-              const parsed = {
-                id: `oldb_${m.matchID}`,
-                kategori: "lig",
-                lig: "Bundesliga",
-                mac: `${home} - ${away}`,
-                tarihTs: ts,
-                saat: `${tarihStr} ${saatStr}`,
-                durumBadge,
-                stateType,
-                kanal: ""
-              };
-              const uniqueKey = `${parsed.lig}__${parsed.mac}__${parsed.saat}`;
-              if (!seenKeys.has(uniqueKey)) {
-                seenKeys.add(uniqueKey);
-                allMatches.push(parsed);
-              }
-            });
+        // 2. TheSportsDB (test key '123' ile diğer lig/kupalar)
+        const sdbRequests = SPORTSDB_LEAGUES.flatMap((item) => [
+          fetch(`https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id=${item.id}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => (d?.events || []).map((ev) => ({ ev, item })))
+            .catch(() => []),
+          fetch(`https://www.thesportsdb.com/api/v1/json/123/eventspastleague.php?id=${item.id}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => (d?.events || []).slice(0, 5).map((ev) => ({ ev, item })))
+            .catch(() => [])
+        ]);
+
+        const sdbResponses = await Promise.all(sdbRequests);
+        sdbResponses.flat().forEach(({ ev, item }) => {
+          const parsed = buildMatchFromSportsDB(ev, item);
+          const uniqueKey = `${parsed.lig}__${parsed.mac}__${parsed.saat}`;
+          if (!seenKeys.has(uniqueKey)) {
+            seenKeys.add(uniqueKey);
+            allMatches.push(parsed);
           }
-        } catch {}
+        });
 
         allMatches.sort((a, b) => {
           if (a.stateType === "in" && b.stateType !== "in") return -1;
