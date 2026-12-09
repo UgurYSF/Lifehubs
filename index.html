@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LifeHub" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>LifeHub — Kişisel Merkez</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1c2842;
+      --border: #263452;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #34d399;
+      --red: #f87171;
+      --safe-top: env(safe-area-inset-top, 16px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-top: calc(var(--safe-top) + 12px);
+      padding-bottom: calc(var(--safe-bottom) + 84px);
+      min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    header {
+      padding: 0 18px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 { font-size: 20px; margin: 0; letter-spacing: -0.3px; }
+    header span { font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; gap: 6px; align-items: center; }
+    .btn-ghost {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .theme-popover {
+      display: none;
+      margin: 12px 18px 0;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 604px;
+    }
+    .theme-popover.open { display: block; }
+    .theme-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .swatches { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .swatch {
+      width: 26px; height: 26px; border-radius: 999px; border: 2px solid transparent; cursor: pointer;
+    }
+    .swatch.active { border-color: var(--text); transform: scale(1.1); }
+    input[type="color"] {
+      width: 30px; height: 28px; padding: 0; border: 1px solid var(--border);
+      border-radius: 8px; background: none; cursor: pointer;
+    }
+
+    .container { padding: 16px 18px; max-width: 640px; margin: 0 auto; }
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .mod-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .mod-card:active { transform: scale(0.97); }
+    .mod-card.active { border-color: var(--accent); background: var(--surface-2); }
+    .mod-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .mod-icon { font-size: 22px; }
+    .mod-badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mod-title { font-size: 15px; font-weight: 600; }
+    .mod-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .panel-header h2 { font-size: 17px; margin: 0; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; }
+    .tab {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab.active { background: var(--accent); color: #08101e; font-weight: 600; border-color: var(--accent); }
+
+    .form-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .form-inline { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    input:not([type="color"]), select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      color: #08101e;
+      border: none;
+      font-weight: 600;
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .item-main { flex: 1; min-width: 0; }
+    .item-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-title.done { text-decoration: line-through; color: var(--muted); }
+    .item-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .item-actions { display: flex; gap: 6px; align-items: center; }
+    .chip {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .chip.del { color: var(--red); }
+    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 18px 0; }
+    .channel-pill {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--green);
+      font-weight: 600;
+    }
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(var(--safe-bottom) + 6px);
+      overflow-x: auto;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      min-width: 46px;
+    }
+    .nav-btn.active { color: var(--accent); font-weight: 600; }
+    .nav-btn span.ico { font-size: 17px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>LifeHub</h1>
+      <span>Kişisel Merkez</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn-ghost" onclick="toggleThemeBar()">🎨 Tema</button>
+      <button class="btn-ghost" onclick="exportData()">Yedek</button>
+      <button class="btn-ghost" onclick="document.getElementById('importFile').click()">Yükle</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+    </div>
+  </header>
+
+  <div class="theme-popover" id="themeBar">
+    <div class="theme-row">
+      <div class="swatches" id="swatchList"></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input type="color" id="customColorPicker" onchange="setAccent(this.value)" title="Özel Renk Seç" />
+        <button class="btn-ghost" id="modeToggleBtn" onclick="toggleLightDark()">☀️ Açık Mod</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="module-grid" id="moduleGrid"></div>
+    <div class="panel" id="activePanel"></div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-mod="ozet" onclick="selectModule('ozet')"><span class="ico">🏠</span>Özet</button>
+    <button class="nav-btn" data-mod="abonelik" onclick="selectModule('abonelik')"><span class="ico">💳</span>Abonelik</button>
+    <button class="nav-btn" data-mod="fatura" onclick="selectModule('fatura')"><span class="ico">🧾</span>Faturalar</button>
+    <button class="nav-btn" data-mod="medya" onclick="selectModule('medya')"><span class="ico">🎬</span>Arşiv</button>
+    <button class="nav-btn" data-mod="spor" onclick="selectModule('spor')"><span class="ico">🏋️</span>Spor</button>
+    <button class="nav-btn" data-mod="gorev" onclick="selectModule('gorev')"><span class="ico">✅</span>Görevler</button>
+    <button class="nav-btn" data-mod="maclar" onclick="selectModule('maclar')"><span class="ico">⚽</span>Maçlar</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "lifehub_v2_data";
+    const THEME_KEY = "lifehub_theme_v1";
+    const PRESET_COLORS = ["#38bdf8", "#34d399", "#a78bfa", "#fb7185", "#fbbf24", "#f97316"];
+
+    const defaultData = {
+      abonelikler: [
+        { id: 1, ad: "Spotify Duo", tutar: "119.99 ₺", tarih: "2026-12-15", periyot: "Aylık" },
+        { id: 2, ad: "iCloud+ 200GB", tutar: "39.99 ₺", tarih: "2026-12-22", periyot: "Aylık" }
+      ],
+      faturalar: [
+        { id: 1, ad: "İnternet", tutar: "450 ₺", sonTarih: "2026-12-18", odendi: false },
+        { id: 2, ad: "Elektrik", tutar: "620 ₺", sonTarih: "2026-12-24", odendi: false }
+      ],
+      medya: [
+        { id: 1, tur: "Kitap", ad: "Yeraltından Notlar", durum: "Okunuyor" },
+        { id: 2, tur: "Film", ad: "Dune: Part Two", durum: "İzlendi" },
+        { id: 3, tur: "Oyun", ad: "Oxygen Not Included", durum: "Oynanıyor" }
+      ],
+      gorevler: [
+        { id: 1, ad: "Haftalık spor programını güncelle", tamam: false },
+        { id: 2, ad: "Fatura ödemelerini kontrol et", tamam: true }
+      ],
+      spor: [
+        { id: 1, gun: "İtiş (Göğüs / Omuz / Triceps)", detay: "Bench Press 4x10 • Lateral Raise 4x15 • Triceps Pushdown 3x12", tamam: false },
+        { id: 2, gun: "Çekiş (Sırt / Biceps)", detay: "Lat Pulldown 4x10 • Barbell Row 4x10 • Hammer Curl 3x12", tamam: false }
+      ],
+      maclar: [
+        { id: 1, lig: "UEFA Şampiyonlar Ligi", mac: "Real Madrid - Bayern Münih", saat: "23:00", kanal: "TRT 1 / Tabii Spor" },
+        { id: 2, lig: "Premier Lig", mac: "Arsenal - Liverpool", saat: "19:30", kanal: "beIN Sports 3" },
+        { id: 3, lig: "La Liga", mac: "Barcelona - Atletico Madrid", saat: "22:00", kanal: "S Sport" }
+      ]
+    };
+
+    let state = loadState();
+    let theme = loadTheme();
+    let currentMod = "ozet";
+    let medyaFilter = "Tümü";
+
+    function loadTheme() {
+      try {
+        return JSON.parse(localStorage.getItem(THEME_KEY)) || { accent: "#38bdf8", light: false };
+      } catch {
+        return { accent: "#38bdf8", light: false };
+      }
+    }
+
+    function applyTheme() {
+      document.documentElement.style.setProperty("--accent", theme.accent);
+      document.documentElement.style.setProperty("--accent-soft", hexToRgba(theme.accent, 0.16));
+      document.body.classList.toggle("light", !!theme.light);
+      document.getElementById("modeToggleBtn").textContent = theme.light ? "🌙 Koyu Mod" : "☀️ Açık Mod";
+      document.getElementById("customColorPicker").value = theme.accent;
+      document.querySelector('meta[name="theme-color"]').setAttribute("content", theme.light ? "#f1f5f9" : "#0b1120");
+      renderSwatches();
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace("#", "");
+      const num = parseInt(clean.length === 3 ? clean.split("").map(c => c + c).join("") : clean, 16);
+      const r = (num >> 16) & 255, g = (num >> 8) & 255, b = num & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function setAccent(color) {
+      theme.accent = color;
+      localStorage.setItem(THEME_KEY, JSON.stringify(theme));
+      applyTheme();
+    }
+
+    function toggleLightDark() {
+      theme.light = !theme.light;
+      localStorage.setItem(THEME_KEY, JSON.stringify(theme));
+      applyTheme();
+    }
+
+    function toggleThemeBar() {
+      document.getElementById("themeBar").classList.toggle("open");
+    }
+
+    function renderSwatches() {
+      document.getElementById("swatchList").innerHTML = PRESET_COLORS.map(c => `
+        <button class="swatch ${theme.accent.toLowerCase() === c ? "active" : ""}"
+                style="background:${c}" onclick="setAccent('${c}')" title="${c}"></button>
+      `).join("");
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("lifehub_v1_data");
+        return raw ? { ...defaultData, ...JSON.parse(raw) } : structuredClone(defaultData);
+      } catch {
+        return structuredClone(defaultData);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function selectModule(mod) {
+      currentMod = mod;
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.mod === mod);
+      });
+      renderAll();
+    }
+
+    function renderGrid() {
+      const cards = [
+        { id: "abonelik", icon: "💳", title: "Abonelikler", count: state.abonelikler.length, sub: "Yenilenme & tutar" },
+        { id: "fatura", icon: "🧾", title: "Faturalar", count: state.faturalar.filter(x => !x.odendi).length + " bekliyor", sub: "Son ödeme takibi" },
+        { id: "medya", icon: "📚", title: "Kitap • Film • Oyun", count: state.medya.length, sub: "Kişisel arşiv" },
+        { id: "spor", icon: "🏋️", title: "Spor Programı", count: state.spor.length + " gün", sub: "Antrenman takibi" },
+        { id: "gorev", icon: "✅", title: "Görevler", count: state.gorevler.filter(x => !x.tamam).length + " açık", sub: "Yapılacaklar listesi" },
+        { id: "maclar", icon: "⚽", title: "Avrupa Maçları", count: state.maclar.length, sub: "Fikstür & yayıncı kanal" }
+      ];
+      document.getElementById("moduleGrid").innerHTML = cards.map(c => `
+        <div class="mod-card ${currentMod === c.id ? "active" : ""}" onclick="selectModule('${c.id}')">
+          <div class="mod-top">
+            <span class="mod-icon">${c.icon}</span>
+            <span class="mod-badge">${c.count}</span>
+          </div>
+          <div class="mod-title">${c.title}</div>
+          <div class="mod-sub">${c.sub}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderPanel() {
+      const panel = document.getElementById("activePanel");
+
+      if (currentMod === "ozet") {
+        const bekleyenFatura = state.faturalar.filter(f => !f.odendi);
+        const acikGorev = state.gorevler.filter(g => !g.tamam);
+        panel.innerHTML = `
+          <div class="panel-header"><h2>Genel Özet</h2></div>
+          <div class="list">
+            <div class="item"><div class="item-main"><div class="item-title">Aktif Abonelikler (${state.abonelikler.length})</div><div class="item-meta">${state.abonelikler.map(a => a.ad + " (" + a.tarih + ")").join(" • ") || "Kayıt yok"}</div></div></div>
+            <div class="item"><div class="item-main"><div class="item-title">Ödenmemiş Faturalar (${bekleyenFatura.length})</div><div class="item-meta">${bekleyenFatura.map(f => f.ad + " - " + f.tutar).join(" • ") || "Tüm faturalar ödendi"}</div></div></div>
+            <div class="item"><div class="item-main"><div class="item-title">Açık Görevler (${acikGorev.length})</div><div class="item-meta">${acikGorev.map(g => g.ad).join(" • ") || "Bekleyen görev yok"}</div></div></div>
+            <div class="item"><div class="item-main"><div class="item-title">Spor Programı (${state.spor.length} Gün)</div><div class="item-meta">${state.spor.map(s => s.gun).join(" • ") || "Program eklenmedi"}</div></div></div>
+          </div>
+        `;
+        return;
+      }
+
+      if (currentMod === "abonelik") {
+        panel.innerHTML = `
+          <div class="panel-header"><h2>Abonelikler</h2></div>
+          <div class="form-row">
+            <input id="subAd" placeholder="Abonelik adı (ör. Netflix)" />
+            <div class="form-inline">
+              <input id="subTutar" placeholder="Fiyat (ör. 229.99 ₺)" />
+              <input id="subTarih" type="date" />
+            </div>
+            <button class="btn-primary" onclick="addAbonelik()">+ Abonelik Ekle</button>
+          </div>
+          <div class="list">
+            ${state.abonelikler.map(a => `
+              <div class="item">
+                <div class="item-main">
+                  <div class="item-title">${a.ad} — ${a.tutar}</div>
+                  <div class="item-meta">Yenilenme: ${a.tarih || "Belirtilmedi"} (${a.periyot})</div>
+                </div>
+                <button class="chip del" onclick="removeItem('abonelikler', ${a.id})">Sil</button>
+              </div>
+            `).join("") || '<div class="empty">Henüz abonelik eklenmedi.</div>'}
+          </div>
+        `;
+        return;
+      }
+
+      if (currentMod === "fatura") {
+        panel.innerHTML = `
+          <div class="panel-header"><h2>Faturalar</h2></div>
+          <div class="form-row">
+            <input id="fatAd" placeholder="Fatura adı (ör. Doğalgaz)" />
+            <div class="form-inline">
+              <input id="fatTutar" placeholder="Tutar (ör. 850 ₺)" />
+              <input id="fatTarih" type="date" />
+            </div>
+            <button class="btn-primary" onclick="addFatura()">+ Fatura Ekle</button>
+          </div>
+          <div class="list">
+            ${state.faturalar.map(f => `
+              <div class="item">
+                <div class="item-main">
+                  <div class="item-title ${f.odendi ? "done" : ""}">${f.ad} — ${f.tutar}</div>
+                  <div class="item-meta">Son Ödeme: ${f.sonTarih || "-"} • ${f.odendi ? "Ödendi" : "Bekliyor"}</div>
+                </div>
+                <div class="item-actions">
+                  <button class="chip" onclick="toggleFatura(${f.id})">${f.odendi ? "Geri Al" : "Ödendi"}</button>
+                  <button class="chip del" onclick="removeItem('faturalar', ${f.id})">Sil</button>
+                </div>
+              </div>
+            `).join("") || '<div class="empty">Henüz fatura eklenmedi.</div>'}
+          </div>
+        `;
+        return;
+      }
+
+      if (currentMod === "medya") {
+        const filters = ["Tümü", "Kitap", "Film", "Oyun"];
+        const filtered = medyaFilter === "Tümü" ? state.medya : state.medya.filter(m => m.tur === medyaFilter);
+        panel.innerHTML = `
+          <div class="panel-header"><h2>Kitap • Film • Oyun Arşivi</h2></div>
+          <div class="tabs">
+            ${filters.map(t => `<button class="tab ${medyaFilter === t ? "active" : ""}" onclick="setMedyaFilter('${t}')">${t}</button>`).join("")}
+          </div>
+          <div class="form-row">
+            <div class="form-inline">
+              <select id="medTur">
+                <option value="Kitap">Kitap</option>
+                <option value="Film">Film</option>
+                <option value="Oyun">Oyun</option>
+              </select>
+              <select id="medDurum">
+                <option value="Planlandı">İstiyorum / Planlandı</option>
+                <option value="Devam Ediyor">Okunuyor / Oynanıyor</option>
+                <option value="Tamamlandı">Bitti / İzlendi</option>
+              </select>
+            </div>
+            <input id="medAd" placeholder="Adı (ör. Karamazov Kardeşler)" />
+            <button class="btn-primary" onclick="addMedya()">+ Listeye Ekle</button>
+          </div>
+          <div class="list">
+            ${filtered.map(m => `
+              <div class="item">
+                <div class="item-main">
+                  <div class="item-title">${m.ad}</div>
+                  <div class="item-meta">${m.tur} • Durum: ${m.durum}</div>
+                </div>
+                <div class="item-actions">
+                  <button class="chip" onclick="cycleMedya(${m.id})">Durum</button>
+                  <button class="chip del" onclick="removeItem('medya', ${m.id})">Sil</button>
+                </div>
+              </div>
+            `).join("") || '<div class="empty">Bu kategoride kayıt yok.</div>'}
+          </div>
+        `;
+        return;
+      }
+
+      if (currentMod === "spor") {
+        panel.innerHTML = `
+          <div class="panel-header"><h2>Spor Programı</h2></div>
+          <div class="form-row">
+            <input id="sporGun" placeholder="Antrenman günü (ör. Bacak & Omuz)" />
+            <input id="sporDetay" placeholder="Hareketler (ör. Squat 4x8, OHP 4x10)" />
+            <button class="btn-primary" onclick="addSpor()">+ Antrenman Günü Ekle</button>
+          </div>
+          <div class="list">
+            ${state.spor.map(s => `
+              <div class="item">
+                <div class="item-main">
+                  <div class="item-title ${s.tamam ? "done" : ""}">${s.gun}</div>
+                  <div class="item-meta">${s.detay}</div>
+                </div>
+                <div class="item-actions">
+                  <button class="chip" onclick="toggleSpor(${s.id})">${s.tamam ? "Sıfırla" : "Tamam"}</button>
+                  <button class="chip del" onclick="removeItem('spor', ${s.id})">Sil</button>
+                </div>
+              </div>
+            `).join("") || '<div class="empty">Henüz antrenman günü eklenmedi.</div>'}
+          </div>
+        `;
+        return;
+      }
+
+      if (currentMod === "gorev") {
+        panel.innerHTML = `
+          <div class="panel-header"><h2>Görevler</h2></div>
+          <div class="form-row">
+            <input id="gorAd" placeholder="Yeni görev..." />
+            <button class="btn-primary" onclick="addGorev()">+ Görev Ekle</button>
+          </div>
+          <div class="list">
+            ${state.gorevler.map(g => `
+              <div class="item">
+                <div class="item-main">
+                  <div class="item-title ${g.tamam ? "done" : ""}">${g.ad}</div>
+                </div>
+                <div class="item-actions">
+                  <button class="chip" onclick="toggleGorev(${g.id})">${g.tamam ? "Geri Al" : "Bitti"}</button>
+                  <button class="chip del" onclick="removeItem('gorevler', ${g.id})">Sil</button>
+                </div>
+              </div>
+            `).join("") || '<div class="empty">Henüz görev eklenmedi.</div>'}
+          </div>
+        `;
+        return;
+      }
+
+      if (currentMod === "maclar") {
+        panel.innerHTML = `
+          <div class="panel-header"><h2>Avrupa Ligleri & Yayıncı Kanal</h2></div>
+          <div class="form-row">
+            <div class="form-inline">
+              <input id="macLig" placeholder="Lig (ör. Premier Lig)" />
+              <input id="macSaat" placeholder="Saat (ör. 22:00)" />
+            </div>
+            <input id="macAd" placeholder="Maç (ör. Man City - Chelsea)" />
+            <input id="macKanal" placeholder="Kanal (ör. beIN Sports 3)" />
+            <button class="btn-primary" onclick="addMac()">+ Maç Ekle</button>
+          </div>
+          <div class="list">
+            ${state.maclar.map(m => `
+              <div class="item">
+                <div class="item-main">
+                  <div class="item-title">${m.mac}</div>
+                  <div class="item-meta">${m.lig} • Saat ${m.saat} • <span class="channel-pill">${m.kanal}</span></div>
+                </div>
+                <button class="chip del" onclick="removeItem('maclar', ${m.id})">Sil</button>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+    }
+
+    function addAbonelik() {
+      const ad = document.getElementById("subAd").value.trim();
+      const tutar = document.getElementById("subTutar").value.trim();
+      const tarih = document.getElementById("subTarih").value;
+      if (!ad) return;
+      state.abonelikler.unshift({ id: Date.now(), ad, tutar: tutar || "-", tarih, periyot: "Aylık" });
+      saveState();
+    }
+
+    function addFatura() {
+      const ad = document.getElementById("fatAd").value.trim();
+      const tutar = document.getElementById("fatTutar").value.trim();
+      const sonTarih = document.getElementById("fatTarih").value;
+      if (!ad) return;
+      state.faturalar.unshift({ id: Date.now(), ad, tutar: tutar || "-", sonTarih, odendi: false });
+      saveState();
+    }
+
+    function toggleFatura(id) {
+      const item = state.faturalar.find(x => x.id === id);
+      if (item) item.odendi = !item.odendi;
+      saveState();
+    }
+
+    function setMedyaFilter(t) { medyaFilter = t; renderPanel(); }
+
+    function addMedya() {
+      const tur = document.getElementById("medTur").value;
+      const durum = document.getElementById("medDurum").value;
+      const ad = document.getElementById("medAd").value.trim();
+      if (!ad) return;
+      state.medya.unshift({ id: Date.now(), tur, durum, ad });
+      saveState();
+    }
+
+    function cycleMedya(id) {
+      const order = ["Planlandı", "Devam Ediyor", "Tamamlandı"];
+      const item = state.medya.find(x => x.id === id);
+      if (item) {
+        const idx = order.indexOf(item.durum);
+        item.durum = order[(idx + 1) % order.length];
+        saveState();
+      }
+    }
+
+    function addSpor() {
+      const gun = document.getElementById("sporGun").value.trim();
+      const detay = document.getElementById("sporDetay").value.trim();
+      if (!gun) return;
+      state.spor.push({ id: Date.now(), gun, detay: detay || "-", tamam: false });
+      saveState();
+    }
+
+    function toggleSpor(id) {
+      const item = state.spor.find(x => x.id === id);
+      if (item) item.tamam = !item.tamam;
+      saveState();
+    }
+
+    function addGorev() {
+      const ad = document.getElementById("gorAd").value.trim();
+      if (!ad) return;
+      state.gorevler.unshift({ id: Date.now(), ad, tamam: false });
+      saveState();
+    }
+
+    function toggleGorev(id) {
+      const item = state.gorevler.find(x => x.id === id);
+      if (item) item.tamam = !item.tamam;
+      saveState();
+    }
+
+    function addMac() {
+      const lig = document.getElementById("macLig").value.trim();
+      const saat = document.getElementById("macSaat").value.trim();
+      const mac = document.getElementById("macAd").value.trim();
+      const kanal = document.getElementById("macKanal").value.trim();
+      if (!mac) return;
+      state.maclar.unshift({ id: Date.now(), lig: lig || "Avrupa", saat: saat || "-", mac, kanal: kanal || "-" });
+      saveState();
+    }
+
+    function removeItem(key, id) {
+      state[key] = state[key].filter(x => x.id !== id);
+      saveState();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "lifehub-yedek.json";
+      a.click();
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = { ...defaultData, ...JSON.parse(reader.result) };
+          saveState();
+          alert("Yedek başarıyla yüklendi.");
+        } catch {
+          alert("Geçersiz yedek dosyası.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAll() {
+      renderGrid();
+      renderPanel();
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    applyTheme();
+    renderAll();
+  </script>
+</body>
+</html>
