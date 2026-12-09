@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LifeHub" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3C/svg%3E" />
+  <title>LifeHub — Kişisel Merkez</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1c2842;
+      --border: #263452;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --green: #34d399;
+      --red: #f87171;
+      --safe-top: env(safe-area-inset-top, 16px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, var(--accent-soft), transparent 42%),
+        radial-gradient(circle at 88% 12%, var(--accent-soft), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      padding-top: calc(var(--safe-top) + 12px);
+      padding-bottom: calc(var(--safe-bottom) + 84px);
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.2s ease;
+    }
+    header {
+      padding: 0 18px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--accent-soft), transparent);
+    }
+    header h1 {
+      font-size: 21px;
+      margin: 0;
+      letter-spacing: -0.3px;
+      background: linear-gradient(90deg, var(--text), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header span { font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; gap: 6px; align-items: center; }
+    .btn-ghost {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-ghost:hover { border-color: var(--accent); }
+    .btn-ghost svg { width: 14px; height: 14px; display: block; color: var(--accent); }
+
+    .theme-popover {
+      display: none;
+      margin: 12px auto 0;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      box-shadow: 0 8px 24px var(--accent-glow);
+      border-radius: 16px;
+      max-width: 604px;
+    }
+    .theme-popover.open { display: block; }
+    .theme-title { font-size: 12px; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
+    .theme-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .swatches { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+    .swatch {
+      width: 24px; height: 24px; border-radius: 999px; border: 2px solid transparent; cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .swatch.active { border-color: var(--text); transform: scale(1.16); box-shadow: 0 0 10px var(--accent); }
+    input[type="color"] {
+      width: 32px; height: 28px; padding: 0; border: 1px solid var(--border);
+      border-radius: 8px; background: none; cursor: pointer;
+    }
+
+    .container { padding: 16px 18px; max-width: 640px; margin: 0 auto; }
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .mod-card {
+      background: linear-gradient(145deg, var(--surface), var(--surface-2));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .mod-card:active { transform: scale(0.97); }
+    .mod-card.active {
+      border-color: var(--accent);
+      background: linear-gradient(145deg, var(--surface-2), var(--accent-soft));
+      box-shadow: 0 4px 18px var(--accent-glow);
+    }
+    .mod-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .mod-icon { font-size: 22px; display: flex; align-items: center; }
+    .mod-icon svg { width: 22px; height: 22px; display: block; color: var(--accent); }
+    .mod-badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-glow);
+      font-weight: 600;
+    }
+    .mod-title { font-size: 15px; font-weight: 600; }
+    .mod-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+    .panel-header h2 { font-size: 17px; margin: 0; color: var(--accent); }
+    .btn-add-toggle {
+      background: var(--accent);
+      color: #08101e;
+      border: none;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 11px;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 3px 12px var(--accent-glow);
+      white-space: nowrap;
+    }
+    .add-drawer {
+      background: var(--surface-2);
+      border: 1px solid var(--accent-glow);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
+    .tab {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab.active { background: var(--accent); color: #08101e; font-weight: 600; border-color: var(--accent); }
+
+    /* Sub & Bill Template Grid */
+    .tpl-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 420px) {
+      .tpl-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .tpl-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+      transition: border-color 0.15s ease, transform 0.1s ease, background 0.15s ease;
+    }
+    .tpl-btn:active { transform: scale(0.96); }
+    .tpl-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .sub-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 800;
+      font-size: 13px;
+      color: #fff;
+    }
+    .sub-logo svg { width: 17px; height: 17px; display: block; }
+
+    /* League logo badge */
+    .league-logo {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: #ffffff;
+      padding: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .league-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .league-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      vertical-align: middle;
+    }
+
+    /* Quick date shortcuts */
+    .quick-dates {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .qdate-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .qdate-btn:hover, .qdate-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .summary-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-glow);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .summary-totals { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .summary-strip strong { color: var(--accent); font-size: 15px; }
+
+    .form-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .form-row.no-mb { margin-bottom: 0; }
+    .form-inline { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .form-triple { display: grid; grid-template-columns: 1.2fr 0.8fr 1fr; gap: 8px; }
+    input:not([type="color"]), select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .btn-primary {
+      background: var(--accent);
+      color: #08101e;
+      border: none;
+      font-weight: 700;
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .item-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .item-main { flex: 1; min-width: 0; }
+    .item-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-title.done { text-decoration: line-through; color: var(--muted); }
+    .item-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .item-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .chip {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-glow);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .chip.del { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.25); color: var(--red); }
+    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 18px 0; }
+    .channel-pill {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    /* Book reading progress */
+    .book-progress-wrap { margin-top: 7px; }
+    .book-progress-bar {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .book-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .book-progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 5px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .book-page-editor {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .book-page-editor input {
+      width: 68px !important;
+      padding: 3px 6px !important;
+      font-size: 12px !important;
+      border-radius: 7px !important;
+      text-align: center;
+    }
+
+    /* Spor weight inline editor */
+    .weight-editor {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 5px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .weight-editor input {
+      width: 82px !important;
+      padding: 3px 7px !important;
+      font-size: 12px !important;
+      border-radius: 7px !important;
+    }
+    .offday-box {
+      background: var(--accent-soft);
+      border: 1px dashed var(--accent);
+      border-radius: 14px;
+      padding: 18px 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .offday-box h3 { margin: 0 0 6px; color: var(--accent); font-size: 16px; }
+    .offday-box p { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+
+    /* Task urgency states */
+    .item.task-done {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+    .item.task-done .item-title {
+      color: var(--green);
+      text-decoration: line-through;
+    }
+    .item.task-warn-low {
+      background: rgba(234, 179, 8, 0.08);
+      border-color: rgba(234, 179, 8, 0.32);
+    }
+    .item.task-warn-mid {
+      background: rgba(234, 179, 8, 0.16);
+      border-color: rgba(234, 179, 8, 0.55);
+    }
+    .item.task-warn-high {
+      background: rgba(249, 115, 22, 0.18);
+      border-color: rgba(249, 115, 22, 0.65);
+    }
+    .item.task-overdue {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.65);
+    }
+    .item.task-overdue .item-meta {
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(var(--safe-bottom) + 6px);
+      overflow-x: auto;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      min-width: 46px;
+      padding: 4px 6px;
+      border-radius: 10px;
+    }
+    .nav-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 700;
+    }
+    .nav-btn span.ico { font-size: 17px; display: flex; align-items: center; justify-content: center; }
+    .nav-btn span.ico svg { width: 18px; height: 18px; display: block; }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(248, 113, 113, 0.16);
+      color: var(--red);
+      font-weight: 700;
+    }
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--red);
+      animation: pulseLive 1.2s infinite;
+    }
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    .score-pill {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .live-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>LifeHub</h1>
+      <span>Kişisel Merkez</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn-ghost" onclick="toggleThemeBar()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg>
+        Tema
+      </button>
+      <button class="btn-ghost" onclick="exportData()">Yedek</button>
+      <button class="btn-ghost" onclick="document.getElementById('importFile').click()">Yükle</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+    </div>
+  </header>
+
+  <div class="theme-popover" id="themeBar">
+    <div class="theme-title">Vurgu Rengi & Görünüm Modu</div>
+    <div class="theme-row">
+      <div class="swatches" id="swatchList"></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input type="color" id="customColorPicker" oninput="setAccent(this.value)" title="Özel Renk Seç" />
+        <button class="btn-ghost" id="modeToggleBtn" onclick="toggleLightDark()"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun preview-icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg> Açık Mod</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="module-grid" id="moduleGrid"></div>
+    <div class="panel" id="activePanel"></div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-mod="ozet" onclick="selectModule('ozet')"><span class="ico"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-summary preview-icon"><path d="M15 4H7"/><path d="m18 16 3 3-3 3"/><path d="M3 4v13a2 2 0 0 0 2 2h16"/><path d="M7 14h7"/><path d="M7 9h12"/></svg></span>Özet</button>
+    <button class="nav-btn" data-mod="abonelik" onclick="selectModule('abonelik')"><span class="ico"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" /></svg></span>Abonelik</button>
+    <button class="nav-btn" data-mod="fatura" onclick="selectModule('fatura')"><span class="ico"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 16H8"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></svg></span>Faturalar</button>
+    <button class="nav-btn" data-mod="medya" onclick="selectModule('medya')"><span class="ico"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="18" x="3" y="3" rx="1"/><path d="M7 3v18"/><path d="M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z"/></svg></span>Arşiv</button>
+    <button class="nav-btn" data-mod="spor" onclick="selectModule('spor')"><span class="ico"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"/><path d="m2.5 21.5 1.4-1.4"/><path d="m20.1 3.9 1.4-1.4"/><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z"/><path d="m9.6 14.4 4.8-4.8"/></svg></span>Spor</button>
+    <button class="nav-btn" data-mod="gorev" onclick="selectModule('gorev')"><span class="ico"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span>Görevler</button>
+    <button class="nav-btn" data-mod="maclar" onclick="selectModule('maclar')"><span class="ico"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 7.055-4.703 3.417-2.905-.944"/><path d="m15.651 21.312 1.051-2.84-1.795-2.471 1.797-5.53L12 7.056V4"/><path d="m16.702 18.472 3.026-.122"/><path d="m16.704 10.472 2.905-.944.819-2.915"/><path d="m19.609 9.528 2.376 1.877"/><path d="m3.573 6.612.819 2.916-2.376 1.877"/><path d="M7.297 10.472 9.094 16h5.813"/><path d="m8.35 21.312-1.052-2.84-3.026-.122"/><path d="m9.094 16-1.796 2.472"/><path d="M9.48 2.32 12 4l2.52-1.68"/><circle cx="12" cy="12" r="10"/></svg></span>Futbol</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "lifehub_v6_data";
+    const THEME_KEY = "lifehub_theme_v1";
+
+    const PRESET_COLORS = [
+      "#38bdf8", "#0ea5e9", "#0284c7", "#3b82f6", "#6366f1", "#4f46e5",
+      "#8b5cf6", "#a855f7", "#c026d3", "#ec4899", "#f43f5e", "#ef4444",
+      "#dc2626", "#f97316", "#ea580c", "#f59e0b", "#eab308", "#84cc16",
+      "#22c55e", "#10b981", "#14b8a6", "#06b6d4", "#64748b", "#e2e8f0"
+    ];
+
+    const LEAGUE_INFO = {
+      "Serie A": {
+        logo: "https://upload.wikimedia.org/wikipedia/commons/e/e9/Serie_A_logo_2022.svg",
+        bg: "#008fd7", label: "SA"
+      },
+      "Ligue 1": {
+        logo: "https://upload.wikimedia.org/wikipedia/commons/4/49/Ligue1_Uber_Eats_logo.png",
+        bg: "#091c3e", label: "L1"
+      },
+      "Premier Lig": {
+        logo: "https://upload.wikimedia.org/wikipedia/en/f/f2/Premier_League_Logo.svg",
+        bg: "#3d195b", label: "PL"
+      },
+      "La Liga": {
+        logo: "https://upload.wikimedia.org/wikipedia/commons/0/0f/LaLiga_logo_2023.svg",
+        bg: "#ff4b44", label: "LL"
+      },
+      "Bundesliga": {
+        logo: "https://upload.wikimedia.org/wikipedia/en/d/df/Bundesliga_logo_%282017%29.svg",
+        bg: "#d20515", label: "BL"
+      },
+      "Süper Lig": {
+        logo: "https://upload.wikimedia.org/wikipedia/commons/4/4f/S%C3%BCper_Lig_logo.svg",
+        bg: "#e30a17", label: "SL"
+      }
+    };
+    const LIGLER = Object.keys(LEAGUE_INFO);
+
+    const AVRUPA_KUPALARI = [
+      "UEFA Şampiyonlar Ligi",
+      "UEFA Avrupa Ligi",
+      "UEFA Konferans Ligi"
+    ];
+
+    const WEEK_DAYS = [
+      "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"
+    ];
+
+    const BILL_TEMPLATES = [
+      { key: "internet", name: "İnternet", bg: "#0284c7", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>' },
+      { key: "telefon", name: "Telefon", bg: "#6366f1", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>' },
+      { key: "su", name: "Su", bg: "#0ea5e9", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>' },
+      { key: "elektrik", name: "Elektrik", bg: "#eab308", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>' },
+      { key: "dogalgaz", name: "Doğalgaz", bg: "#f97316", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>' },
+      { key: "yurt", name: "Yurt / Kira", bg: "#10b981", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>' },
+      { key: "aidat", name: "Aidat", bg: "#8b5cf6", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg>' },
+      { key: "custom", name: "Özel Fatura", bg: "#64748b", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>' }
+    ];
+
+    const MOD_ICONS = {
+      abonelik: '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" /></svg>',
+      fatura: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 16H8"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></svg>',
+      medya: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="18" x="3" y="3" rx="1"/><path d="M7 3v18"/><path d="M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z"/></svg>',
+      spor: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"/><path d="m2.5 21.5 1.4-1.4"/><path d="m20.1 3.9 1.4-1.4"/><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z"/><path d="m9.6 14.4 4.8-4.8"/></svg>',
+      gorev: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>',
+      maclar: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 7.055-4.703 3.417-2.905-.944"/><path d="m15.651 21.312 1.051-2.84-1.795-2.471 1.797-5.53L12 7.056V4"/><path d="m16.702 18.472 3.026-.122"/><path d="m16.704 10.472 2.905-.944.819-2.915"/><path d="m19.609 9.528 2.376 1.877"/><path d="m3.573 6.612.819 2.916-2.376 1.877"/><path d="M7.297 10.472 9.094 16h5.813"/><path d="m8.35 21.312-1.052-2.84-3.026-.122"/><path d="m9.094 16-1.796 2.472"/><path d="M9.48 2.32 12 4l2.52-1.68"/><circle cx="12" cy="12" r="10"/></svg>'
+    };
+
+    const SUB_TEMPLATES = [
+      { key: "youtube", name: "YouTube Premium", short: "YouTube", bg: "#ff0000", svg: '<svg viewBox="0 0 24 24" fill="white"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>' },
+      { key: "spotify", name: "Spotify", short: "Spotify", bg: "#1db954", svg: '<svg viewBox="0 0 24 24" fill="white"><path d="M12 1.5a10.5 10.5 0 1 0 0 21 10.5 10.5 0 0 0 0-21zm4.8 15.1a.7.7 0 0 1-.9.2c-2.5-1.5-5.6-1.9-9.3-1a.7.7 0 1 1-.3-1.3c4-.9 7.5-.5 10.3 1.2.3.2.4.6.2.9zm1.3-2.9a.8.8 0 0 1-1.1.3c-2.8-1.7-7.1-2.2-10.4-1.2a.8.8 0 1 1-.5-1.6c3.8-1.1 8.5-.6 11.7 1.4.4.2.5.7.3 1.1zm.1-3c-3.4-2-9-2.2-12.2-1.2a1 1 0 1 1-.6-1.9c3.7-1.1 9.9-.9 13.8 1.4a1 1 0 0 1-1 1.7z"/></svg>' },
+      { key: "netflix", name: "Netflix", short: "Netflix", bg: "#e50914", svg: '<svg viewBox="0 0 24 24" fill="white"><path d="M5.5 2h3.3l6.4 13.8V2h3.3v20h-3.2L8.8 8v14H5.5V2z"/></svg>' },
+      { key: "hepsiburada", name: "Hepsiburada Premium", short: "Hepsiburada", bg: "#ff6000", svg: '<svg viewBox="0 0 24 24" fill="white"><path d="M5 4h3.6v6.2h6.8V4H19v16h-3.6v-6.5H8.6V20H5V4z"/></svg>' },
+      { key: "icloud", name: "iCloud+", short: "iCloud+", bg: "#3b82f6", svg: '<svg viewBox="0 0 24 24" fill="white"><path d="M17.5 19H7a5 5 0 0 1-.5-9.97A6.5 6.5 0 0 1 19.2 10.5 4.5 4.5 0 0 1 17.5 19z"/></svg>' },
+      { key: "prime", name: "Prime Video", short: "Prime", bg: "#00a8e1", svg: '<svg viewBox="0 0 24 24" fill="white"><path d="M4 15.5c4.8 3.2 11.2 3.2 16 0l1 1.4c-5.4 3.6-12.6 3.6-18 0l1-1.4zM8 7h3.2a2.8 2.8 0 0 1 0 5.6H9.8V15H8V7zm1.8 1.6V11h1.3a1.2 1.2 0 0 0 0-2.4H9.8z"/></svg>' },
+      { key: "disney", name: "Disney+", short: "Disney+", bg: "#113ccf", svg: '<svg viewBox="0 0 24 24" fill="white"><path d="M12 3l2.4 5.2L20 9l-4.1 3.9 1 5.6L12 15.8l-4.9 2.7 1-5.6L4 9l5.6-.8L12 3z"/></svg>' },
+      { key: "chatgpt", name: "ChatGPT Plus", short: "ChatGPT", bg: "#10a37f", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg>' },
+      { key: "gamepass", name: "Game Pass", short: "Game Pass", bg: "#107c10", svg: '<svg viewBox="0 0 24 24" fill="white"><path d="M6.5 6l5.5 4.3L17.5 6c1.8 1.5 3 3.7 3 6.2 0 4.4-3.8 8-8.5 8s-8.5-3.6-8.5-8c0-2.5 1.2-4.7 3-6.2zm2.2 4.5L6.5 14l2.2 2.2 3.3-3.1 3.3 3.1 2.2-2.2-2.2-3.5-3.3 2.5-3.3-2.5z"/></svg>' },
+      { key: "psplus", name: "PS Plus", short: "PS Plus", bg: "#00439c", svg: '<svg viewBox="0 0 24 24" fill="white"><path d="M10.5 4v15.5l3 .9V8.2c0-.7.3-1.1.8-.9.6.2.7.8.7 1.5v5c2.2 1.1 4 0 4-2.8 0-2.9-1-4.2-4-5.2-1.3-.4-3-.9-4.5-1.8zM4.5 16.5c-1.8.6-2.2 1.8-.7 2.4 1.6.6 4.2.7 6 .1v-1.7l-2.3.7c-.8.2-1.6.1-1.9-.2-.3-.3 0-.7.8-.9l3.4-1.1V14l-5.3 2.5z"/></svg>' },
+      { key: "applemusic", name: "Apple Music", short: "Apple Music", bg: "#fa243c", svg: '<svg viewBox="0 0 24 24" fill="white"><path d="M17 4v11.5a3.5 3.5 0 1 1-2-3.16V7.5l-6 1.5v8.5a3.5 3.5 0 1 1-2-3.16V6.5L17 4z"/></svg>' },
+      { key: "custom", name: "Özel Abonelik", short: "Özel", bg: "#64748b", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>' }
+    ];
+
+    const defaultData = {
+      abonelikler: [
+        { id: 1, tplKey: "spotify", ad: "Spotify", tutar: 119.99, para: "₺", gun: 15 },
+        { id: 2, tplKey: "icloud", ad: "iCloud+", tutar: 39.99, para: "₺", gun: 22 }
+      ],
+      faturalar: [
+        { id: 1, tplKey: "internet", ad: "İnternet", tutar: "450 ₺", gun: 18, odendi: false },
+        { id: 2, tplKey: "elektrik", ad: "Elektrik", tutar: "620 ₺", gun: 24, odendi: false }
+      ],
+      medya: [
+        { id: 1, tur: "Kitap", ad: "Yeraltından Notlar", kitapTuru: "Klasik / Felsefe", toplamSayfa: 160, okunanSayfa: 88, durum: "Okunuyor" },
+        { id: 2, tur: "Film", ad: "Dune: Part Two", durum: "İzledim" },
+        { id: 3, tur: "Oyun", ad: "Oxygen Not Included", durum: "Oynuyorum" }
+      ],
+      gorevler: [
+        { id: 1, ad: "Haftalık spor programını güncelle", sonTarih: "", tamam: false },
+        { id: 2, ad: "Fatura ödemelerini kontrol et", sonTarih: "", tamam: true }
+      ],
+      sporGunleri: {
+        "Pazartesi": { offDay: false, hareketler: [{ id: 101, ad: "Bench Press", setTekrar: "4x10", agirlik: "65 kg", tamam: false }, { id: 102, ad: "Lateral Raise", setTekrar: "4x15", agirlik: "10 kg", tamam: false }] },
+        "Salı": { offDay: false, hareketler: [{ id: 103, ad: "Lat Pulldown", setTekrar: "4x10", agirlik: "55 kg", tamam: false }, { id: 104, ad: "Barbell Row", setTekrar: "4x10", agirlik: "50 kg", tamam: false }] },
+        "Çarşamba": { offDay: true, hareketler: [] },
+        "Perşembe": { offDay: false, hareketler: [{ id: 105, ad: "Squat", setTekrar: "4x8", agirlik: "70 kg", tamam: false }] },
+        "Cuma": { offDay: false, hareketler: [] },
+        "Cumartesi": { offDay: false, hareketler: [] },
+        "Pazar": { offDay: true, hareketler: [] }
+      },
+      maclar: [
+        { id: 1, kategori: "avrupa", lig: "UEFA Şampiyonlar Ligi", mac: "Real Madrid - Bayern Münih", saat: "23:00", kanal: "TRT 1 / Tabii Spor" },
+        { id: 2, kategori: "lig", lig: "Premier Lig", mac: "Arsenal - Liverpool", saat: "19:30", kanal: "beIN Sports 3" },
+        { id: 3, kategori: "lig", lig: "La Liga", mac: "Barcelona - Atletico Madrid", saat: "22:00", kanal: "S Sport" },
+        { id: 4, kategori: "lig", lig: "Süper Lig", mac: "Galatasaray - Fenerbahçe", saat: "20:00", kanal: "beIN Sports 1" }
+      ]
+    };
+
+    let state = loadState();
+    let theme = loadTheme();
+    let currentMod = "ozet";
+    let medyaTypeTab = "Kitap";
+    let medyaStatusFilter = "Tümü";
+    let futbolTab = "ligler";
+    let seciliLig = "Tümü";
+    let seciliKupa = "Tümü";
+    let futbolKaynak = "canli"; // 'canli' | 'manuel'
+    let canliMaclar = [];
+    let canliYukleniyor = false;
+    let canliHata = "";
+    let canliSonGuncelleme = "";
+
+    // CORS uyumlu açık API kaynakları (TheSportsDB public test key '3' + OpenLigaDB)
+    const SPORTSDB_LEAGUES = [
+      { id: "4328", kategori: "lig", lig: "Premier Lig" },
+      { id: "4335", kategori: "lig", lig: "La Liga" },
+      { id: "4332", kategori: "lig", lig: "Serie A" },
+      { id: "4331", kategori: "lig", lig: "Bundesliga" },
+      { id: "4334", kategori: "lig", lig: "Ligue 1" },
+      { id: "4339", kategori: "lig", lig: "Süper Lig" },
+      { id: "4480", kategori: "avrupa", lig: "UEFA Şampiyonlar Ligi" },
+      { id: "4481", kategori: "avrupa", lig: "UEFA Avrupa Ligi" }
+    ];
+
+    function buildMatchFromSportsDB(ev, item) {
+      const home = ev.strHomeTeam || "Ev Sahibi";
+      const away = ev.strAwayTeam || "Deplasman";
+      const dateRaw = ev.dateEvent || "";
+      const timeRaw = (ev.strTime || "00:00:00").slice(0, 5);
+      const dt = dateRaw ? new Date(`${dateRaw}T${timeRaw}:00`) : new Date(ev.strTimestamp || Date.now());
+      const tarihStr = isNaN(dt.getTime())
+        ? dateRaw
+        : dt.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit" });
+      const saatStr = isNaN(dt.getTime())
+        ? timeRaw
+        : dt.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+
+      const hasHomeScore = ev.intHomeScore !== null && ev.intHomeScore !== undefined && ev.intHomeScore !== "";
+      const hasAwayScore = ev.intAwayScore !== null && ev.intAwayScore !== undefined && ev.intAwayScore !== "";
+      const statusStr = (ev.strStatus || "").toLowerCase();
+
+      let durumBadge = "";
+      let stateType = "pre";
+      if (statusStr.includes("live") || statusStr.includes("1h") || statusStr.includes("2h") || statusStr.includes("ht")) {
+        stateType = "in";
+        durumBadge = `<span class="live-pill"><span class="live-dot"></span>CANLI ${ev.strStatus || ""} • ${ev.intHomeScore ?? 0}-${ev.intAwayScore ?? 0}</span>`;
+      } else if (hasHomeScore && hasAwayScore && (statusStr.includes("ft") || statusStr.includes("match finished") || dt < new Date(Date.now() - 2 * 3600 * 1000))) {
+        stateType = "post";
+        durumBadge = `<span class="score-pill">MS ${ev.intHomeScore}-${ev.intAwayScore}</span>`;
+      } else {
+        durumBadge = `<span class="channel-pill">${tarihStr} • ${saatStr}</span>`;
+      }
+
+      return {
+        id: `sdb_${ev.idEvent || `${home}_${away}_${dateRaw}`}`,
+        kategori: item.kategori,
+        lig: item.lig,
+        mac: `${home} - ${away}`,
+        tarihTs: isNaN(dt.getTime()) ? Date.now() : dt.getTime(),
+        saat: `${tarihStr} ${saatStr}`,
+        durumBadge,
+        stateType,
+        kanal: ev.strTVStation || ""
+      };
+    }
+
+    async function fetchCanliMaclar(force = false) {
+      if (canliYukleniyor) return;
+      if (!force && canliMaclar.length > 0) return;
+      canliYukleniyor = true;
+      canliHata = "";
+      if (currentMod === "maclar") renderPanel();
+
+      try {
+        const allMatches = [];
+        const seenKeys = new Set();
+
+        const requests = SPORTSDB_LEAGUES.flatMap((item) => [
+          fetch(`https://www.thesportsdb.com/api/v1/json/3/eventsnextleague.php?id=${item.id}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => (d?.events || []).map((ev) => ({ ev, item })))
+            .catch(() => []),
+          fetch(`https://www.thesportsdb.com/api/v1/json/3/eventspastleague.php?id=${item.id}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => (d?.events || []).slice(0, 6).map((ev) => ({ ev, item })))
+            .catch(() => [])
+        ]);
+
+        const responses = await Promise.all(requests);
+        responses.flat().forEach(({ ev, item }) => {
+          const parsed = buildMatchFromSportsDB(ev, item);
+          const uniqueKey = `${parsed.lig}__${parsed.mac}__${parsed.saat}`;
+          if (!seenKeys.has(uniqueKey)) {
+            seenKeys.add(uniqueKey);
+            allMatches.push(parsed);
+          }
+        });
+
+        // Ayrıca Bundesliga için OpenLigaDB yedek/ek verisi
+        try {
+          const blRes = await fetch("https://api.openligadb.de/getmatchdata/bl1");
+          if (blRes.ok) {
+            const blMatches = await blRes.json();
+            const nowTs = Date.now();
+            const windowMin = nowTs - 3 * 24 * 3600 * 1000;
+            const windowMax = nowTs + 10 * 24 * 3600 * 1000;
+            (blMatches || []).forEach((m) => {
+              const dt = new Date(m.matchDateTimeUTC || m.matchDateTime);
+              const ts = dt.getTime();
+              if (isNaN(ts) || ts < windowMin || ts > windowMax) return;
+              const home = m.team1?.shortName || m.team1?.teamName || "Ev Sahibi";
+              const away = m.team2?.shortName || m.team2?.teamName || "Deplasman";
+              const tarihStr = dt.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit" });
+              const saatStr = dt.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+              const lastRes = (m.matchResults || []).slice(-1)[0];
+              let durumBadge = `<span class="channel-pill">${tarihStr} • ${saatStr}</span>`;
+              let stateType = "pre";
+              if (m.matchIsFinished && lastRes) {
+                stateType = "post";
+                durumBadge = `<span class="score-pill">MS ${lastRes.pointsTeam1}-${lastRes.pointsTeam2}</span>`;
+              } else if (!m.matchIsFinished && lastRes) {
+                stateType = "in";
+                durumBadge = `<span class="live-pill"><span class="live-dot"></span>CANLI • ${lastRes.pointsTeam1}-${lastRes.pointsTeam2}</span>`;
+              }
+              const parsed = {
+                id: `oldb_${m.matchID}`,
+                kategori: "lig",
+                lig: "Bundesliga",
+                mac: `${home} - ${away}`,
+                tarihTs: ts,
+                saat: `${tarihStr} ${saatStr}`,
+                durumBadge,
+                stateType,
+                kanal: ""
+              };
+              const uniqueKey = `${parsed.lig}__${parsed.mac}__${parsed.saat}`;
+              if (!seenKeys.has(uniqueKey)) {
+                seenKeys.add(uniqueKey);
+                allMatches.push(parsed);
+              }
+            });
+          }
+        } catch {}
+
+        allMatches.sort((a, b) => {
+          if (a.stateType === "in" && b.stateType !== "in") return -1;
+          if (b.stateType === "in" && a.stateType !== "in") return 1;
+          return a.tarihTs - b.tarihTs;
+        });
+
+        canliMaclar = allMatches;
+        const now = new Date();
+        canliSonGuncelleme = now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+        if (allMatches.length === 0) {
+          canliHata = "Şu an açık API'lerden maç verisi dönmedi; Manuel Listem sekmesini kullanabilirsin.";
+        }
+      } catch {
+        canliHata = "İnternetten maç verisi çekilemedi.";
+      } finally {
+        canliYukleniyor = false;
+        renderGrid();
+        if (currentMod === "maclar") renderPanel();
+      }
+    }
+
+    let selectedSubTpl = "youtube";
+    let showSubForm = false;
+    let selectedBillTpl = "internet";
+    let showBillForm = false;
+    let selectedSporDay = "Pazartesi";
+
+    function loadTheme() {
+      try {
+        return JSON.parse(localStorage.getItem(THEME_KEY)) || { accent: "#38bdf8", light: false };
+      } catch {
+        return { accent: "#38bdf8", light: false };
+      }
+    }
+
+    function applyTheme() {
+      document.documentElement.style.setProperty("--accent", theme.accent);
+      document.documentElement.style.setProperty("--accent-soft", hexToRgba(theme.accent, 0.16));
+      document.documentElement.style.setProperty("--accent-glow", hexToRgba(theme.accent, 0.28));
+      document.body.classList.toggle("light", !!theme.light);
+      const DARK_ICON = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" /></svg>`;
+      const LIGHT_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun preview-icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
+      document.getElementById("modeToggleBtn").innerHTML = theme.light ? `${DARK_ICON} Koyu Mod` : `${LIGHT_ICON} Açık Mod`;
+      document.getElementById("customColorPicker").value = theme.accent;
+      document.querySelector('meta[name="theme-color"]').setAttribute("content", theme.light ? "#f1f5f9" : "#0b1120");
+      renderSwatches();
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace("#", "");
+      const num = parseInt(clean.length === 3 ? clean.split("").map(c => c + c).join("") : clean, 16);
+      const r = (num >> 16) & 255, g = (num >> 8) & 255, b = num & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function setAccent(color) {
+      theme.accent = color;
+      localStorage.setItem(THEME_KEY, JSON.stringify(theme));
+      applyTheme();
+    }
+
+    function toggleLightDark() {
+      theme.light = !theme.light;
+      localStorage.setItem(THEME_KEY, JSON.stringify(theme));
+      applyTheme();
+    }
+
+    function toggleThemeBar() {
+      document.getElementById("themeBar").classList.toggle("open");
+    }
+
+    function renderSwatches() {
+      document.getElementById("swatchList").innerHTML = PRESET_COLORS.map(c => `
+        <button class="swatch ${theme.accent.toLowerCase() === c ? "active" : ""}"
+                style="background:${c}" onclick="setAccent('${c}')" title="${c}"></button>
+      `).join("");
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem("lifehub_v5_data")
+          || localStorage.getItem("lifehub_v4_data")
+          || localStorage.getItem("lifehub_v3_data");
+        const parsed = raw ? JSON.parse(raw) : {};
+        const merged = { ...structuredClone(defaultData), ...parsed };
+        if (!merged.sporGunleri) {
+          merged.sporGunleri = structuredClone(defaultData.sporGunleri);
+        }
+        WEEK_DAYS.forEach(d => {
+          if (!merged.sporGunleri[d]) merged.sporGunleri[d] = { offDay: false, hareketler: [] };
+        });
+        return merged;
+      } catch {
+        return structuredClone(defaultData);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function selectModule(mod) {
+      currentMod = mod;
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.mod === mod);
+      });
+      if (mod === "maclar" && futbolKaynak === "canli" && canliMaclar.length === 0) {
+        fetchCanliMaclar();
+      }
+      renderAll();
+    }
+
+    function getSubTotalsText() {
+      const totals = {};
+      state.abonelikler.forEach(a => {
+        const val = typeof a.tutar === "number" ? a.tutar : parseFloat(String(a.tutar).replace(",", "."));
+        if (!isNaN(val) && val > 0) {
+          const cur = a.para || "₺";
+          totals[cur] = (totals[cur] || 0) + val;
+        }
+      });
+      const entries = Object.entries(totals);
+      if (!entries.length) return "0.00 ₺";
+      return entries.map(([cur, sum]) => `${sum.toFixed(2)} ${cur}`).join(" + ");
+    }
+
+    function getActiveSporDaysCount() {
+      return WEEK_DAYS.filter(d => !state.sporGunleri[d]?.offDay && (state.sporGunleri[d]?.hareketler?.length || 0) > 0).length;
+    }
+
+    function renderGrid() {
+      const cards = [
+        { id: "abonelik", icon: MOD_ICONS.abonelik, title: "Abonelikler", count: `${state.abonelikler.length} • ${getSubTotalsText()}`, sub: "Aylık toplam & yenilenme" },
+        { id: "fatura", icon: MOD_ICONS.fatura, title: "Faturalar", count: state.faturalar.filter(x => !x.odendi).length + " bekliyor", sub: "Son ödeme takibi" },
+        { id: "medya", icon: MOD_ICONS.medya, title: "Kitap • Film • Oyun", count: state.medya.length, sub: "Kişisel arşiv" },
+        { id: "spor", icon: MOD_ICONS.spor, title: "Spor Programı", count: getActiveSporDaysCount() + " antrenman günü", sub: "7 günlük program & ağırlık" },
+        { id: "gorev", icon: MOD_ICONS.gorev, title: "Görevler", count: state.gorevler.filter(x => !x.tamam).length + " açık", sub: "Yapılacaklar listesi" },
+        { id: "maclar", icon: MOD_ICONS.maclar, title: "Futbol", count: (canliMaclar.length || state.maclar.length) + " maç", sub: canliMaclar.length ? "Canlı fikstür aktif" : "Avrupa Kupaları & Ligler" }
+      ];
+      document.getElementById("moduleGrid").innerHTML = cards.map(c => `
+        <div class="mod-card ${currentMod === c.id ? "active" : ""}" onclick="selectModule('${c.id}')">
+          <div class="mod-top">
+            <span class="mod-icon">${c.icon}</span>
+            <span class="mod-badge">${c.count}</span>
+          </div>
+          <div class="mod-title">${c.title}</div>
+          <div class="mod-sub">${c.sub}</div>
+        </div>
+      `).join("");
+    }
+
+    function getSubLogoHtml(tplKey, fallbackName) {
+      const found = SUB_TEMPLATES.find(t => t.key === tplKey);
+      if (found && found.key !== "custom") {
+        return `<div class="sub-logo" style="background:${found.bg}">${found.svg}</div>`;
+      }
+      const letter = (fallbackName || "A").trim().charAt(0).toUpperCase();
+      return `<div class="sub-logo" style="background:var(--accent);color:#08101e">${letter}</div>`;
+    }
+
+    function getBillLogoHtml(tplKey, fallbackName) {
+      const found = BILL_TEMPLATES.find(t => t.key === tplKey);
+      if (found && found.key !== "custom") {
+        return `<div class="sub-logo" style="background:${found.bg}">${found.svg}</div>`;
+      }
+      const letter = (fallbackName || "F").trim().charAt(0).toUpperCase();
+      return `<div class="sub-logo" style="background:var(--accent);color:#08101e">${letter}</div>`;
+    }
+
+    function getLeagueBadgeHtml(ligName) {
+      const info = LEAGUE_INFO[ligName];
+      if (!info) return "";
+      return `
+        <span class="league-logo" style="background:#fff">
+          <img src="${info.logo}" alt="${ligName}" onerror="this.parentElement.style.background='${info.bg}';this.parentElement.style.color='#fff';this.parentElement.style.fontSize='9px';this.parentElement.style.fontWeight='800';this.replaceWith(document.createTextNode('${info.label}'))" />
+        </span>
+      `;
+    }
+
+    function toggleSubForm() { showSubForm = !showSubForm; renderPanel(); }
+    function selectSubTemplate(key) { selectedSubTpl = key; renderPanel(); }
+    function toggleBillForm() { showBillForm = !showBillForm; renderPanel(); }
+    function selectBillTemplate(key) { selectedBillTpl = key; renderPanel(); }
+
+    function formatSubPrice(a) {
+      if (typeof a.tutar === "number") return `${a.tutar.toFixed(2)} ${a.para || "₺"}`;
+      return a.tutar || "-";
+    }
+
+    function formatSubDay(a) {
+      if (a.gun) return `Her ayın ${a.gun}. günü`;
+      if (a.tarih) {
+        const parts = a.tarih.split("-");
+        if (parts[2]) return `Her ayın ${parseInt(parts[2], 10)}. günü`;
+      }
+      return "Gün belirtilmedi";
+    }
+
+    function getDaysLeftForMonthlyDay(dayNum, actionWord) {
+      if (!dayNum || isNaN(dayNum)) return "";
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const daysInThisMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const clampedThisMonth = Math.min(dayNum, daysInThisMonth);
+
+      let nextDate = new Date(now.getFullYear(), now.getMonth(), clampedThisMonth);
+      if (nextDate < today) {
+        const nextYear = now.getFullYear();
+        const nextMonth = now.getMonth() + 1;
+        const daysInNextMonth = new Date(nextYear, nextMonth + 1, 0).getDate();
+        const clampedNextMonth = Math.min(dayNum, daysInNextMonth);
+        nextDate = new Date(nextYear, nextMonth, clampedNextMonth);
+      }
+
+      const diffDays = Math.round((nextDate - today) / (1000 * 60 * 60 * 24));
+      if (diffDays === 0) return ` • Bugün ${actionWord}`;
+      if (diffDays === 1) return ` • Yarın ${actionWord}`;
+      return ` • ${diffDays} gün kaldı`;
+    }
+
+    function getDaysLeftForSub(a) {
+      const targetDay = a.gun || (a.tarih ? parseInt(a.tarih.split("-")[2], 10) : null);
+      return getDaysLeftForMonthlyDay(targetDay, "yenileniyor");
+    }
+
+    function formatFaturaDay(f) {
+      const dayNum = f.gun || (f.sonTarih ? parseInt(f.sonTarih.split("-")[2], 10) : null);
+      if (!dayNum || isNaN(dayNum)) return "Gün belirtilmedi";
+      const extra = f.odendi ? "" : getDaysLeftForMonthlyDay(dayNum, "son ödeme");
+      return `Her ayın ${dayNum}. günü${extra}`;
+    }
+
+    function getTaskStatusInfo(g) {
+      if (g.tamam) {
+        return {
+          cls: "task-done",
+          meta: g.sonTarih ? `Son Tarih: ${g.sonTarih} • Tamamlandı` : "Tamamlandı"
+        };
+      }
+      if (!g.sonTarih) return { cls: "", meta: "" };
+
+      const parts = g.sonTarih.split("-").map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) {
+        return { cls: "", meta: `Son Tarih: ${g.sonTarih}` };
+      }
+
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const due = new Date(parts[0], parts[1] - 1, parts[2]);
+      const diffDays = Math.round((due - today) / (1000 * 60 * 60 * 24));
+
+      if (diffDays < 0) return { cls: "task-overdue", meta: `Son Tarih: ${g.sonTarih} • ${Math.abs(diffDays)} gün gecikti!` };
+      if (diffDays === 0) return { cls: "task-overdue", meta: `Son Tarih: ${g.sonTarih} • Bugün son gün!` };
+      if (diffDays === 1) return { cls: "task-warn-high", meta: `Son Tarih: ${g.sonTarih} • Yarın son gün (1 gün kaldı)` };
+      if (diffDays <= 3) return { cls: "task-warn-mid", meta: `Son Tarih: ${g.sonTarih} • ${diffDays} gün kaldı` };
+      if (diffDays <= 7) return { cls: "task-warn-low", meta: `Son Tarih: ${g.sonTarih} • ${diffDays} gün kaldı` };
+      return { cls: "", meta: `Son Tarih: ${g.sonTarih} • ${diffDays} gün kaldı` };
+    }
+
+    function setQuickTaskDate(daysOffset) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOffset);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      const inp = document.getElementById("gorTarih");
+      if (inp) inp.value = `${yyyy}-${mm}-${dd}`;
+    }
+
+    function clearTaskDate() {
+      const inp = document.getElementById("gorTarih");
+      if (inp) inp.value = "";
+    }
+
+    function renderPanel() {
+      const panel = document.getElementById("activePanel");
+
+      if (currentMod === "ozet") {
+        const bekleyenFatura = state.faturalar.filter(f => !f.odendi);
+        const acikGorev = state.gorevler.filter(g => !g.tamam);
+        const aktifSporGunleri = WEEK_DAYS.filter(d => !state.sporGunleri[d]?.offDay && (state.sporGunleri[d]?.hareketler?.length || 0) > 0);
+        panel.innerHTML = `
+          <div class="panel-header"><h2>Genel Özet</h2></div>
+          <div class="list">
+            <div class="item"><div class="item-main"><div class="item-title">Aktif Abonelikler (${state.abonelikler.length}) — Toplam: ${getSubTotalsText()}</div><div class="item-meta">${state.abonelikler.map(a => `${a.ad} (Ayın ${a.gun || "-"}. günü)`).join(" • ") || "Kayıt yok"}</div></div></div>
+            <div class="item"><div class="item-main"><div class="item-title">Ödenmemiş Faturalar (${bekleyenFatura.length})</div><div class="item-meta">${bekleyenFatura.map(f => `${f.ad} - ${f.tutar} (Ayın ${f.gun || (f.sonTarih ? parseInt(f.sonTarih.split("-")[2], 10) : "-")}. günü)`).join(" • ") || "Tüm faturalar ödendi"}</div></div></div>
+            <div class="item"><div class="item-main"><div class="item-title">Açık Görevler (${acikGorev.length})</div><div class="item-meta">${acikGorev.map(g => g.ad).join(" • ") || "Bekleyen görev yok"}</div></div></div>
+            <div class="item"><div class="item-main"><div class="item-title">Spor Programı (${aktifSporGunleri.length} Antrenman Günü)</div><div class="item-meta">${aktifSporGunleri.join(" • ") || "Henüz antrenman eklenmedi"}</div></div></div>
+          </div>
+        `;
+        return;
+      }
+
+      if (currentMod === "abonelik") {
+        const tpl = SUB_TEMPLATES.find(t => t.key === selectedSubTpl) || SUB_TEMPLATES[0];
+        const sortedSubs = [...state.abonelikler].sort((a, b) => (a.gun || 99) - (b.gun || 99));
+
+        panel.innerHTML = `
+          <div class="panel-header">
+            <h2>Abonelikler</h2>
+            <button type="button" class="btn-add-toggle" onclick="toggleSubForm()">${showSubForm ? "✕ Kapat" : "+ Ekle"}</button>
+          </div>
+          <div class="summary-strip">
+            <span>Aylık Toplam (${state.abonelikler.length} abonelik)</span>
+            <div class="summary-totals"><strong>${getSubTotalsText()}</strong></div>
+          </div>
+          ${showSubForm ? `
+            <div class="add-drawer">
+              <div class="tpl-grid">
+                ${SUB_TEMPLATES.map(t => `
+                  <button type="button" class="tpl-btn ${selectedSubTpl === t.key ? "selected" : ""}" onclick="selectSubTemplate('${t.key}')">
+                    <div class="sub-logo" style="background:${t.bg}">${t.svg}</div>
+                    <span>${t.short}</span>
+                  </button>
+                `).join("")}
+              </div>
+              <div class="form-row no-mb">
+                ${tpl.key === "custom" ? `<input id="subCustomAd" placeholder="Özel abonelik adı (ör. BluTV)" />` : ""}
+                <div class="form-triple">
+                  <input id="subTutar" type="number" step="0.01" inputmode="decimal" placeholder="Fiyat (ör. 79.99)" />
+                  <select id="subPara">
+                    <option value="₺">₺ TL</option>
+                    <option value="$">$ USD</option>
+                    <option value="€">€ EUR</option>
+                  </select>
+                  <select id="subGun">
+                    ${Array.from({ length: 31 }, (_, i) => i + 1).map(d => `<option value="${d}">Ayın ${d}. günü</option>`).join("")}
+                  </select>
+                </div>
+                <button class="btn-primary" onclick="addAbonelik()">+ ${tpl.key === "custom" ? "Abonelik" : tpl.name} Ekle</button>
+              </div>
+            </div>
+          ` : ""}
+          <div class="list">
+            ${sortedSubs.map(a => `
+              <div class="item">
+                <div class="item-left">
+                  ${getSubLogoHtml(a.tplKey, a.ad)}
+                  <div class="item-main">
+                    <div class="item-title">${a.ad} — ${formatSubPrice(a)}</div>
+                    <div class="item-meta">${formatSubDay(a)}${getDaysLeftForSub(a)}</div>
+                  </div>
+                </div>
+                <button class="chip del" onclick="removeItem('abonelikler', ${a.id})">Sil</button>
+              </div>
+            `).join("") || '<div class="empty">Henüz abonelik eklenmedi. Sağ üstten "+ Ekle"ye bas.</div>'}
+          </div>
+        `;
+        return;
+      }
+
+      if (currentMod === "fatura") {
+        const bTpl = BILL_TEMPLATES.find(t => t.key === selectedBillTpl) || BILL_TEMPLATES[0];
+        const sortedBills = [...state.faturalar].sort((a, b) => (a.gun || 99) - (b.gun || 99));
+
+        panel.innerHTML = `
+          <div class="panel-header">
+            <h2>Faturalar</h2>
+            <button type="button" class="btn-add-toggle" onclick="toggleBillForm()">${showBillForm ? "✕ Kapat" : "+ Ekle"}</button>
+          </div>
+          ${showBillForm ? `
+            <div class="add-drawer">
+              <div class="tpl-grid">
+                ${BILL_TEMPLATES.map(t => `
+                  <button type="button" class="tpl-btn ${selectedBillTpl === t.key ? "selected" : ""}" onclick="selectBillTemplate('${t.key}')">
+                    <div class="sub-logo" style="background:${t.bg}">${t.svg}</div>
+                    <span>${t.name}</span>
+                  </button>
+                `).join("")}
+              </div>
+              <div class="form-row no-mb">
+                ${bTpl.key === "custom" ? `<input id="fatCustomAd" placeholder="Özel fatura adı" />` : ""}
+                <div class="form-inline">
+                  <input id="fatTutar" placeholder="Tutar (ör. 850 ₺)" />
+                  <select id="fatGun">
+                    ${Array.from({ length: 31 }, (_, i) => i + 1).map(d => `<option value="${d}">Ayın ${d}. günü</option>`).join("")}
+                  </select>
+                </div>
+                <button class="btn-primary" onclick="addFatura()">+ ${bTpl.key === "custom" ? "Fatura" : bTpl.name} Ekle</button>
+              </div>
+            </div>
+          ` : ""}
+          <div class="list">
+            ${sortedBills.map(f => `
+              <div class="item">
+                <div class="item-left">
+                  ${getBillLogoHtml(f.tplKey, f.ad)}
+                  <div class="item-main">
+                    <div class="item-title ${f.odendi ? "done" : ""}">${f.ad} — ${f.tutar}</div>
+                    <div class="item-meta">${formatFaturaDay(f)} • ${f.odendi ? "Ödendi" : "Bekliyor"}</div>
+                  </div>
+                </div>
+                <div class="item-actions">
+                  <button class="chip" onclick="toggleFatura(${f.id})">${f.odendi ? "Geri Al" : "Ödendi"}</button>
+                  <button class="chip del" onclick="removeItem('faturalar', ${f.id})">Sil</button>
+                </div>
+              </div>
+            `).join("") || '<div class="empty">Henüz fatura eklenmedi. Sağ üstten "+ Ekle"ye bas.</div>'}
+          </div>
+        `;
+        return;
+      }
+
+      if (currentMod === "medya") {
+        renderMedyaPanel();
+        return;
+      }
+
+      if (currentMod === "spor") {
+        renderSporPanel();
+        return;
+      }
+
+      if (currentMod === "gorev") {
+        panel.innerHTML = `
+          <div class="panel-header"><h2>Görevler</h2></div>
+          <div class="form-row">
+            <div class="form-inline">
+              <input id="gorAd" placeholder="Yeni görev..." />
+              <input id="gorTarih" type="date" title="Son tarih (isteğe bağlı)" />
+            </div>
+            <div class="quick-dates">
+              <button type="button" class="qdate-btn" onclick="setQuickTaskDate(0)">Bugün</button>
+              <button type="button" class="qdate-btn" onclick="setQuickTaskDate(1)">1 Gün Sonra</button>
+              <button type="button" class="qdate-btn" onclick="setQuickTaskDate(3)">3 Gün Sonra</button>
+              <button type="button" class="qdate-btn" onclick="setQuickTaskDate(7)">1 Hafta Sonra</button>
+              <button type="button" class="qdate-btn" onclick="clearTaskDate()">Tarihsiz</button>
+            </div>
+            <button class="btn-primary" onclick="addGorev()">+ Görev Ekle</button>
+          </div>
+          <div class="list">
+            ${state.gorevler.map(g => {
+              const info = getTaskStatusInfo(g);
+              return `
+                <div class="item ${info.cls}">
+                  <div class="item-main">
+                    <div class="item-title ${g.tamam ? "done" : ""}">${g.ad}</div>
+                    ${info.meta ? `<div class="item-meta">${info.meta}</div>` : ""}
+                  </div>
+                  <div class="item-actions">
+                    <button class="chip" onclick="toggleGorev(${g.id})">${g.tamam ? "Geri Al" : "Bitti"}</button>
+                    <button class="chip del" onclick="removeItem('gorevler', ${g.id})">Sil</button>
+                  </div>
+                </div>
+              `;
+            }).join("") || '<div class="empty">Henüz görev eklenmedi.</div>'}
+          </div>
+        `;
+        return;
+      }
+
+      if (currentMod === "maclar") {
+        renderFutbolPanel();
+      }
+    }
+
+    /* MEDYA PANELİ — KİTAP / FİLM / OYUN AYRI SEKMELER */
+    function setMedyaTypeTab(tab) {
+      medyaTypeTab = tab;
+      medyaStatusFilter = "Tümü";
+      renderPanel();
+    }
+
+    function setMedyaStatusFilter(st) {
+      medyaStatusFilter = st;
+      renderPanel();
+    }
+
+    function normalizeMediaStatus(tur, durum) {
+      if (tur === "Kitap") {
+        if (durum === "Planlandı" || durum === "Okuyacağım") return "Okuyacağım";
+        if (durum === "Devam Ediyor" || durum === "Okunuyor") return "Okunuyor";
+        if (durum === "Tamamlandı" || durum === "Okudum") return "Okudum";
+      } else if (tur === "Film") {
+        if (durum === "Planlandı" || durum === "İzleyeceğim" || durum === "İzlicem") return "İzleyeceğim";
+        if (durum === "Tamamlandı" || durum === "Devam Ediyor" || durum === "İzledim") return "İzledim";
+      } else if (tur === "Oyun") {
+        if (durum === "Planlandı" || durum === "Oynayacağım") return "Oynayacağım";
+        if (durum === "Devam Ediyor" || durum === "Oynuyorum") return "Oynuyorum";
+        if (durum === "Tamamlandı" || durum === "Oynadım") return "Oynadım";
+      }
+      return durum;
+    }
+
+    function renderMedyaPanel() {
+      const panel = document.getElementById("activePanel");
+      const typeTabs = ["Kitap", "Film", "Oyun"];
+
+      const statusOptionsByType = {
+        "Kitap": ["Okuyacağım", "Okunuyor", "Okudum"],
+        "Film": ["İzleyeceğim", "İzledim"],
+        "Oyun": ["Oynayacağım", "Oynuyorum", "Oynadım"]
+      };
+
+      const filterTabsByType = {
+        "Kitap": ["Tümü", "Okudum", "Okunuyor", "Okuyacağım"],
+        "Film": ["Tümü", "İzledim", "İzleyeceğim"],
+        "Oyun": ["Tümü", "Oynadım", "Oynuyorum", "Oynayacağım"]
+      };
+
+      const itemsOfType = state.medya
+        .filter(m => m.tur === medyaTypeTab)
+        .map(m => ({ ...m, normDurum: normalizeMediaStatus(m.tur, m.durum) }));
+
+      const visibleItems = medyaStatusFilter === "Tümü"
+        ? itemsOfType
+        : itemsOfType.filter(m => m.normDurum === medyaStatusFilter);
+
+      panel.innerHTML = `
+        <div class="panel-header"><h2>Kitap • Film • Oyun Arşivi</h2></div>
+        <div class="tabs">
+          ${typeTabs.map(t => `<button class="tab ${medyaTypeTab === t ? "active" : ""}" onclick="setMedyaTypeTab('${t}')">${t}</button>`).join("")}
+        </div>
+        <div class="tabs">
+          ${filterTabsByType[medyaTypeTab].map(f => `<button class="tab ${medyaStatusFilter === f ? "active" : ""}" onclick="setMedyaStatusFilter('${f}')">${f}</button>`).join("")}
+        </div>
+
+        <div class="form-row">
+          <div class="form-inline">
+            <input id="medAd" placeholder="${medyaTypeTab === "Kitap" ? "Kitap adı (ör. Karamazov Kardeşler)" : medyaTypeTab === "Film" ? "Film adı (ör. Interstellar)" : "Oyun adı (ör. Elden Ring)"}" />
+            <select id="medDurum">
+              ${statusOptionsByType[medyaTypeTab].map(st => `<option value="${st}">${st}</option>`).join("")}
+            </select>
+          </div>
+          ${medyaTypeTab === "Kitap" ? `
+            <input id="medKitapTur" placeholder="Kitap türü (ör. Roman, Bilim Kurgu, Felsefe)" />
+            <div class="form-inline">
+              <input id="medToplamSayfa" type="number" min="1" inputmode="numeric" placeholder="Toplam sayfa (ör. 320)" />
+              <input id="medOkunanSayfa" type="number" min="0" inputmode="numeric" placeholder="Okunan sayfa (ör. 45)" />
+            </div>
+          ` : ""}
+          <button class="btn-primary" onclick="addMedya()">+ ${medyaTypeTab} Ekle</button>
+        </div>
+
+        <div class="list">
+          ${visibleItems.map(m => {
+            const isBook = m.tur === "Kitap";
+            const total = Number(m.toplamSayfa) || 0;
+            const read = Math.min(Number(m.okunanSayfa) || 0, total > 0 ? total : (Number(m.okunanSayfa) || 0));
+            const pct = isBook && total > 0 ? Math.min(100, Math.round((read / total) * 100)) : null;
+
+            return `
+              <div class="item">
+                <div class="item-main">
+                  <div class="item-title">${m.ad}</div>
+                  <div class="item-meta">${isBook && m.kitapTuru ? `${m.kitapTuru} • ` : ""}Durum: <strong>${m.normDurum}</strong></div>
+                  ${isBook && total > 0 ? `
+                    <div class="book-progress-wrap">
+                      <div class="book-progress-bar">
+                        <div class="book-progress-fill" style="width:${pct}%"></div>
+                      </div>
+                      <div class="book-progress-row">
+                        <span><strong>%${pct}</strong> okundu (${read} / ${total} sayfa)</span>
+                        <span class="book-page-editor">
+                          <input type="number" min="0" max="${total}" value="${read}"
+                                 onchange="updateBookPage(${m.id}, this.value)"
+                                 title="Okunan sayfayı güncelle" />
+                          <span>sf</span>
+                        </span>
+                      </div>
+                    </div>
+                  ` : ""}
+                </div>
+                <div class="item-actions">
+                  <button class="chip" onclick="cycleMedya(${m.id})">Durum</button>
+                  <button class="chip del" onclick="removeItem('medya', ${m.id})">Sil</button>
+                </div>
+              </div>
+            `;
+          }).join("") || `<div class="empty">Bu sekmede ${medyaTypeTab.toLowerCase()} kaydı yok.</div>`}
+        </div>
+      `;
+    }
+
+    function updateBookPage(id, val) {
+      const item = state.medya.find(x => x.id === id);
+      if (!item) return;
+      const total = Number(item.toplamSayfa) || 0;
+      let page = parseInt(val, 10);
+      if (isNaN(page) || page < 0) page = 0;
+      if (total > 0 && page > total) page = total;
+      item.okunanSayfa = page;
+      if (total > 0 && page >= total) {
+        item.durum = "Okudum";
+      } else if (page > 0) {
+        item.durum = "Okunuyor";
+      }
+      saveState();
+    }
+
+    /* SPOR PANELİ — 7 GÜN, AĞIRLIK VE OFF DAY */
+    function selectSporDay(day) {
+      selectedSporDay = day;
+      renderPanel();
+    }
+
+    function toggleSporOffDay() {
+      const dayObj = state.sporGunleri[selectedSporDay];
+      dayObj.offDay = !dayObj.offDay;
+      saveState();
+    }
+
+    function addSporHareket() {
+      const ad = document.getElementById("sporHarAd").value.trim();
+      const setTekrar = document.getElementById("sporHarSet").value.trim();
+      const agirlik = document.getElementById("sporHarAgirlik").value.trim();
+      if (!ad) return;
+      const dayObj = state.sporGunleri[selectedSporDay];
+      dayObj.offDay = false;
+      dayObj.hareketler.push({
+        id: Date.now(),
+        ad,
+        setTekrar: setTekrar || "-",
+        agirlik: agirlik || "-",
+        tamam: false
+      });
+      saveState();
+    }
+
+    function updateSporWeight(id, val) {
+      const dayObj = state.sporGunleri[selectedSporDay];
+      const item = dayObj.hareketler.find(h => h.id === id);
+      if (!item) return;
+      item.agirlik = val.trim() || "-";
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function toggleSporHareket(id) {
+      const dayObj = state.sporGunleri[selectedSporDay];
+      const item = dayObj.hareketler.find(h => h.id === id);
+      if (item) item.tamam = !item.tamam;
+      saveState();
+    }
+
+    function removeSporHareket(id) {
+      const dayObj = state.sporGunleri[selectedSporDay];
+      dayObj.hareketler = dayObj.hareketler.filter(h => h.id !== id);
+      saveState();
+    }
+
+    function renderSporPanel() {
+      const panel = document.getElementById("activePanel");
+      const dayObj = state.sporGunleri[selectedSporDay] || { offDay: false, hareketler: [] };
+
+      panel.innerHTML = `
+        <div class="panel-header">
+          <h2>Spor Programı (${selectedSporDay})</h2>
+          <button type="button" class="btn-ghost" onclick="toggleSporOffDay()">
+            ${dayObj.offDay ? "💪 Antrenman Günü Yap" : "🛌 Off Day Yap"}
+          </button>
+        </div>
+        <div class="tabs">
+          ${WEEK_DAYS.map(d => {
+            const info = state.sporGunleri[d];
+            const label = info?.offDay ? `${d.slice(0, 3)} (Off)` : d.slice(0, 3);
+            return `<button class="tab ${selectedSporDay === d ? "active" : ""}" onclick="selectSporDay('${d}')">${label}</button>`;
+          }).join("")}
+        </div>
+
+        ${dayObj.offDay ? `
+          <div class="offday-box">
+            <h3>🛌 ${selectedSporDay} — Off Day (Dinlenme Günü)</h3>
+            <p>Bugün kas onarımı ve dinlenme günü. İstersen yukarıdan antrenman gününe çevirebilirsin.</p>
+          </div>
+        ` : `
+          <div class="form-row">
+            <input id="sporHarAd" placeholder="Hareket adı (ör. Incline Dumbbell Press)" />
+            <div class="form-inline">
+              <input id="sporHarSet" placeholder="Set x Tekrar (ör. 4x10)" />
+              <input id="sporHarAgirlik" placeholder="Güncel ağırlık (ör. 25 kg)" />
+            </div>
+            <button class="btn-primary" onclick="addSporHareket()">+ ${selectedSporDay} Gününe Hareket Ekle</button>
+          </div>
+          <div class="list">
+            ${dayObj.hareketler.map(h => `
+              <div class="item">
+                <div class="item-main">
+                  <div class="item-title ${h.tamam ? "done" : ""}">${h.ad}</div>
+                  <div class="item-meta">Set/Tekrar: ${h.setTekrar}</div>
+                  <div class="weight-editor">
+                    <span>Güncel Ağırlık:</span>
+                    <input type="text" value="${h.agirlik === "-" ? "" : h.agirlik}" placeholder="kg"
+                           onchange="updateSporWeight(${h.id}, this.value)" />
+                  </div>
+                </div>
+                <div class="item-actions">
+                  <button class="chip" onclick="toggleSporHareket(${h.id})">${h.tamam ? "Sıfırla" : "Tamam"}</button>
+                  <button class="chip del" onclick="removeSporHareket(${h.id})">Sil</button>
+                </div>
+              </div>
+            `).join("") || `<div class="empty">${selectedSporDay} için henüz hareket eklenmedi.</div>`}
+          </div>
+        `}
+      `;
+    }
+
+    /* FUTBOL PANELİ */
+    function setFutbolKaynak(kaynak) {
+      futbolKaynak = kaynak;
+      if (kaynak === "canli" && canliMaclar.length === 0) {
+        fetchCanliMaclar();
+      }
+      renderPanel();
+    }
+
+    function setFutbolTab(tab) {
+      futbolTab = tab;
+      seciliLig = "Tümü";
+      seciliKupa = "Tümü";
+      renderPanel();
+    }
+
+    function setSeciliLig(lig) { seciliLig = lig; renderPanel(); }
+    function setSeciliKupa(kupa) { seciliKupa = kupa; renderPanel(); }
+
+    function renderFutbolPanel() {
+      const panel = document.getElementById("activePanel");
+      const kaynakListe = futbolKaynak === "canli" ? canliMaclar : state.maclar;
+      const liste = kaynakListe.filter(m => {
+        const kat = m.kategori || (LIGLER.includes(m.lig) ? "lig" : "avrupa");
+        if (futbolTab === "avrupa") {
+          if (seciliKupa !== "Tümü") return kat === "avrupa" && m.lig === seciliKupa;
+          return kat === "avrupa";
+        }
+        if (seciliLig !== "Tümü") return kat === "lig" && m.lig === seciliLig;
+        return kat === "lig";
+      });
+
+      panel.innerHTML = `
+        <div class="panel-header">
+          <h2>Futbol</h2>
+          <button type="button" class="btn-ghost" onclick="fetchCanliMaclar(true)" ${canliYukleniyor ? "disabled" : ""}>
+            ${canliYukleniyor ? "⏳ Çekiliyor..." : "🔄 Canlı Yenile"}
+          </button>
+        </div>
+        <div class="tabs">
+          <button class="tab ${futbolKaynak === "canli" ? "active" : ""}" onclick="setFutbolKaynak('canli')">🌐 Canlı Fikstür (${canliMaclar.length})</button>
+          <button class="tab ${futbolKaynak === "manuel" ? "active" : ""}" onclick="setFutbolKaynak('manuel')">📌 Manuel Listem (${state.maclar.length})</button>
+        </div>
+        ${futbolKaynak === "canli" ? `
+          <div class="live-toolbar">
+            <span>${canliYukleniyor ? "İnternetten güncel fikstür ve skorlar çekiliyor..." : (canliSonGuncelleme ? `Son güncelleme: ${canliSonGuncelleme} (7 günlük fikstür)` : "Canlı fikstür hazır")}</span>
+            ${canliHata ? `<span style="color:var(--red)">${canliHata}</span>` : ""}
+          </div>
+        ` : ""}
+        <div class="tabs">
+          <button class="tab ${futbolTab === "avrupa" ? "active" : ""}" onclick="setFutbolTab('avrupa')">Avrupa Kupaları</button>
+          <button class="tab ${futbolTab === "ligler" ? "active" : ""}" onclick="setFutbolTab('ligler')">Ligler</button>
+        </div>
+        ${futbolTab === "ligler" ? `
+          <div class="tabs">
+            ${["Tümü", ...LIGLER].map(l => `
+              <button class="tab ${seciliLig === l ? "active" : ""}" onclick="setSeciliLig('${l}')">
+                ${l !== "Tümü" ? getLeagueBadgeHtml(l) : ""}
+                <span>${l}</span>
+              </button>
+            `).join("")}
+          </div>
+        ` : `
+          <div class="tabs">
+            ${["Tümü", ...AVRUPA_KUPALARI].map(k => `
+              <button class="tab ${seciliKupa === k ? "active" : ""}" onclick="setSeciliKupa('${k}')">${k}</button>
+            `).join("")}
+          </div>
+        `}
+        ${futbolKaynak === "manuel" ? `
+          <div class="form-row">
+            <div class="form-inline">
+              <select id="macKat" onchange="toggleMacLigSelect()">
+                <option value="lig" ${futbolTab === "ligler" ? "selected" : ""}>Lig</option>
+                <option value="avrupa" ${futbolTab === "avrupa" ? "selected" : ""}>Avrupa Kupası</option>
+              </select>
+              <select id="macLigSec">
+                ${LIGLER.map(l => `<option value="${l}" ${seciliLig === l ? "selected" : ""}>${l}</option>`).join("")}
+              </select>
+              <select id="macKupaSec" style="display:none">
+                ${AVRUPA_KUPALARI.map(k => `<option value="${k}" ${seciliKupa === k ? "selected" : ""}>${k}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-inline">
+              <input id="macAd" placeholder="Maç (ör. Arsenal - Liverpool)" />
+              <input id="macSaat" placeholder="Saat (ör. 22:00)" />
+            </div>
+            <input id="macKanal" placeholder="Kanal (ör. beIN Sports 3 / TRT 1)" />
+            <button class="btn-primary" onclick="addMac()">+ Maç Ekle</button>
+          </div>
+        ` : ""}
+        <div class="list">
+          ${futbolKaynak === "canli"
+            ? (canliYukleniyor && liste.length === 0
+                ? '<div class="empty">Canlı maçlar ve fikstür yükleniyor...</div>'
+                : (liste.map(m => `
+                  <div class="item">
+                    <div class="item-main">
+                      <div class="item-title">${m.mac}</div>
+                      <div class="item-meta">
+                        <span class="league-inline">${getLeagueBadgeHtml(m.lig)}<span>${m.lig}</span></span> • ${m.durumBadge}${m.kanal ? ` • <span class="channel-pill">${m.kanal}</span>` : ""}
+                      </div>
+                    </div>
+                  </div>
+                `).join("") || '<div class="empty">Bu lig/kupa için yakın tarihte maç bulunamadı.</div>'))
+            : (liste.map(m => `
+              <div class="item">
+                <div class="item-main">
+                  <div class="item-title">${m.mac}</div>
+                  <div class="item-meta">
+                    <span class="league-inline">${getLeagueBadgeHtml(m.lig)}<span>${m.lig}</span></span> • Saat ${m.saat} • <span class="channel-pill">${m.kanal}</span>
+                  </div>
+                </div>
+                <button class="chip del" onclick="removeItem('maclar', ${m.id})">Sil</button>
+              </div>
+            `).join("") || '<div class="empty">Bu seçime ait maç kaydı yok.</div>')
+          }
+        </div>
+      `;
+      if (futbolKaynak === "manuel") toggleMacLigSelect();
+    }
+
+    function toggleMacLigSelect() {
+      const kat = document.getElementById("macKat")?.value;
+      const ligSec = document.getElementById("macLigSec");
+      const kupaSec = document.getElementById("macKupaSec");
+      if (!ligSec || !kupaSec) return;
+      ligSec.style.display = kat === "lig" ? "block" : "none";
+      kupaSec.style.display = kat === "avrupa" ? "block" : "none";
+    }
+
+    function addAbonelik() {
+      const tpl = SUB_TEMPLATES.find(t => t.key === selectedSubTpl) || SUB_TEMPLATES[0];
+      const ad = tpl.key === "custom"
+        ? (document.getElementById("subCustomAd")?.value.trim() || "")
+        : tpl.name;
+      if (!ad) return;
+      const rawTutar = parseFloat(document.getElementById("subTutar").value);
+      const tutar = isNaN(rawTutar) ? 0 : rawTutar;
+      const para = document.getElementById("subPara").value;
+      const gun = parseInt(document.getElementById("subGun").value, 10) || 1;
+      state.abonelikler.unshift({ id: Date.now(), tplKey: tpl.key, ad, tutar, para, gun });
+      showSubForm = false;
+      saveState();
+    }
+
+    function addFatura() {
+      const bTpl = BILL_TEMPLATES.find(t => t.key === selectedBillTpl) || BILL_TEMPLATES[0];
+      const ad = bTpl.key === "custom"
+        ? (document.getElementById("fatCustomAd")?.value.trim() || "")
+        : bTpl.name;
+      if (!ad) return;
+      const tutar = document.getElementById("fatTutar").value.trim();
+      const gun = parseInt(document.getElementById("fatGun").value, 10) || 1;
+      state.faturalar.unshift({ id: Date.now(), tplKey: bTpl.key, ad, tutar: tutar || "-", gun, odendi: false });
+      showBillForm = false;
+      saveState();
+    }
+
+    function toggleFatura(id) {
+      const item = state.faturalar.find(x => x.id === id);
+      if (item) item.odendi = !item.odendi;
+      saveState();
+    }
+
+    function addMedya() {
+      const tur = medyaTypeTab;
+      const durum = document.getElementById("medDurum").value;
+      const ad = document.getElementById("medAd").value.trim();
+      if (!ad) return;
+
+      const entry = { id: Date.now(), tur, durum, ad };
+      if (tur === "Kitap") {
+        entry.kitapTuru = document.getElementById("medKitapTur")?.value.trim() || "";
+        const toplamSayfa = parseInt(document.getElementById("medToplamSayfa")?.value, 10);
+        const okunanSayfa = parseInt(document.getElementById("medOkunanSayfa")?.value, 10);
+        entry.toplamSayfa = !isNaN(toplamSayfa) && toplamSayfa > 0 ? toplamSayfa : 0;
+        entry.okunanSayfa = !isNaN(okunanSayfa) && okunanSayfa >= 0 ? okunanSayfa : 0;
+        if (entry.toplamSayfa > 0 && entry.okunanSayfa >= entry.toplamSayfa) {
+          entry.durum = "Okudum";
+        }
+      }
+      state.medya.unshift(entry);
+      saveState();
+    }
+
+    function cycleMedya(id) {
+      const orders = {
+        "Kitap": ["Okuyacağım", "Okunuyor", "Okudum"],
+        "Film": ["İzleyeceğim", "İzledim"],
+        "Oyun": ["Oynayacağım", "Oynuyorum", "Oynadım"]
+      };
+      const item = state.medya.find(x => x.id === id);
+      if (item) {
+        const order = orders[item.tur] || ["Planlandı", "Tamamlandı"];
+        const current = normalizeMediaStatus(item.tur, item.durum);
+        const idx = order.indexOf(current);
+        item.durum = order[(idx + 1) % order.length];
+        saveState();
+      }
+    }
+
+    function addGorev() {
+      const ad = document.getElementById("gorAd").value.trim();
+      const sonTarih = document.getElementById("gorTarih")?.value || "";
+      if (!ad) return;
+      state.gorevler.unshift({ id: Date.now(), ad, sonTarih, tamam: false });
+      saveState();
+    }
+
+    function toggleGorev(id) {
+      const item = state.gorevler.find(x => x.id === id);
+      if (item) item.tamam = !item.tamam;
+      saveState();
+    }
+
+    function addMac() {
+      const kategori = document.getElementById("macKat").value;
+      const lig = kategori === "lig"
+        ? document.getElementById("macLigSec").value
+        : document.getElementById("macKupaSec").value;
+      const saat = document.getElementById("macSaat").value.trim();
+      const mac = document.getElementById("macAd").value.trim();
+      const kanal = document.getElementById("macKanal").value.trim();
+      if (!mac) return;
+      state.maclar.unshift({ id: Date.now(), kategori, lig, saat: saat || "-", mac, kanal: kanal || "-" });
+      saveState();
+    }
+
+    function removeItem(key, id) {
+      state[key] = state[key].filter(x => x.id !== id);
+      saveState();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "lifehub-yedek.json";
+      a.click();
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = { ...structuredClone(defaultData), ...JSON.parse(reader.result) };
+          saveState();
+          alert("Yedek başarıyla yüklendi.");
+        } catch {
+          alert("Geçersiz yedek dosyası.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAll() {
+      renderGrid();
+      renderPanel();
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    applyTheme();
+    renderAll();
+    fetchCanliMaclar();
+  </script>
+</body>
+</html>
